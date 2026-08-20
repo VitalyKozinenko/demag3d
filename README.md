@@ -5,10 +5,11 @@ and distant dipolar fields in magnetized samples of arbitrary geometry.
 
 The project is currently at an early validation stage. Version 0.1 assumes
 uniform magnetization and provides analytical sphere and finite-cylinder
-references plus a prototype triangle-centroid surface solver. The prototype
-has been numerically validated against the sphere and finite-cylinder axial
-solutions. It is intended for geometry, sign, API, and convergence validation
-rather than accurate near-surface fields.
+references, the validated prototype `SurfaceChargeSolver`, and a separate
+seven-point `TriangleQuadratureSolver`. Both numerical solvers have been
+validated against sphere and finite-cylinder axial solutions. Fixed triangle
+quadrature reduces planar-face integration error but does not remove mesh
+geometry error and is not guaranteed accurate near a surface.
 
 ## Installation
 
