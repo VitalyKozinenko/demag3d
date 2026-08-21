@@ -6,10 +6,12 @@ and distant dipolar fields in magnetized samples of arbitrary geometry.
 The project is currently at an early validation stage. Version 0.1 assumes
 uniform magnetization and provides analytical sphere and finite-cylinder
 references, the validated prototype `SurfaceChargeSolver`, and a separate
-seven-point `TriangleQuadratureSolver`. Both numerical solvers have been
-validated against sphere and finite-cylinder axial solutions. Fixed triangle
-quadrature reduces planar-face integration error but does not remove mesh
-geometry error and is not guaranteed accurate near a surface.
+seven-point `TriangleQuadratureSolver`. The experimental S4-B
+`AdaptiveTriangleQuadratureSolver` adds validated near-surface integration
+with estimator diagnostics and explicit max-depth failure. Fixed and adaptive
+triangle quadrature reduce planar-face integration error but do not remove
+mesh geometry error. A nonzero absolute tolerance is recommended when fields
+may approach zero, and exact on-surface evaluation is not supported.
 
 ## Installation
 

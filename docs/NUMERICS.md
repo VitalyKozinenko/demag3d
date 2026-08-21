@@ -174,7 +174,103 @@ non-finite kernel values are also rejected.
 Fixed quadrature is not guaranteed to be accurate arbitrarily close to a
 triangle. A finite result can still have large near-surface integration error,
 and the floating-point guard does not make such a result accurate. Adaptive
-near-surface triangle subdivision is deferred to STEP S4-B.
+near-surface triangle subdivision is provided separately by
+`AdaptiveTriangleQuadratureSolver`.
+
+## Adaptive near-surface triangle quadrature
+
+`AdaptiveTriangleQuadratureSolver` retains the normalized seven-point
+Dunavant rule but applies it on an adaptively subdivided version of each
+charged triangle. It does not replace either `SurfaceChargeSolver` or
+`TriangleQuadratureSolver`.
+
+For an adaptive region (T), the solver first calculates the seven-point
+estimate (Q(T)). It then splits (T) at its three edge midpoints into four
+same-winding children (T_k), and calculates
+
+\[
+Q_\mathrm{children}(T)=\sum_{k=1}^4 Q(T_k).
+\]
+
+The current contribution of that region is the higher-accuracy child sum. Its
+local vector error indicator is
+
+\[
+e_T=\left\|Q_\mathrm{children}(T)-Q(T)\right\|.
+\]
+
+For one observation point, the solver maintains a set of current adaptive
+leaf regions. If their contributions and indicators are (H_i) and (e_i),
+respectively, it uses
+
+\[
+H_\mathrm{total}=\sum_i H_i,\qquad
+E_\mathrm{total}=\sum_i e_i,
+\]
+
+and stops when
+
+\[
+E_\mathrm{total}\leq
+\mathrm{atol}+\mathrm{rtol}\,\lVert H_\mathrm{total}\rVert.
+\]
+
+When this criterion is not met, the current refinable leaf with the largest
+local indicator is replaced by four child regions. Each replacement child is
+assigned its own parent-versus-grandchildren indicator. This priority-queue
+strategy concentrates work where the integrand is difficult instead of
+uniformly subdividing every original face. Faces with exactly zero surface
+charge are omitted from the adaptive calculation.
+
+The parent-child difference is a heuristic error estimator, not a rigorous
+mathematical error bound. Successful convergence means that this estimator
+meets the requested global criterion; it does not mathematically guarantee
+that the true physical integration error is below the requested tolerance.
+S4-C stress testing found accepted results substantially more accurate than
+the estimator for the triangle cases tested, but that empirical result is not
+a guarantee for other meshes or observation points. The diagnostic API names
+this quantity `estimated_error` and reports it along with the target,
+refinement count, active charged-region leaf count, and deepest evaluated
+subdivision level for each observation point.
+
+Because the mixed tolerance target is
+
+\[
+\mathrm{target}=\mathrm{atol}+
+\mathrm{rtol}\,\lVert H_\mathrm{total}\rVert,
+\]
+
+a relative-only tolerance with `atol=0` drives the target toward zero when
+\(\lVert H_\mathrm{total}\rVert\) approaches zero. Users evaluating fields
+that may cross zero or contain strong cancellation should choose a physically
+meaningful nonzero `atol`. This is standard mixed absolute/relative tolerance
+behavior, not a failure of the adaptive method.
+
+Root triangles are at subdivision depth zero. Their fixed seven-point value
+is the depth-zero estimate, and their four-child sum evaluates triangles at
+depth one. Thus `max_depth` must be at least one. A current region whose child
+estimate already evaluates triangles at `max_depth` cannot be refined. If the
+global criterion is still unmet after all refinable leaves are exhausted, the
+solver raises `AdaptiveConvergenceError` rather than returning an unconverged
+field. Near edges and vertices, the integrand can vary strongly over several
+spatial scales, so such points can require a larger `max_depth` than similarly
+distant points above a broad face interior. There is no universal appropriate
+depth; an explicit convergence error is preferable to a silently unconverged
+answer.
+
+Adaptive subdivision reduces triangle-integration error on the supplied
+piecewise-planar mesh. It does not reduce target-geometry error in that mesh.
+Observation points exactly on the physical sample surface are not supported;
+the method is intended for evaluation from a finite distance on one side of
+the surface. The solver does not perform a full geometric point-on-triangle
+test for every face, so a generic point on a physical triangle is not always
+proactively identified as being on the surface. Exact quadrature-node
+coincidences and non-finite kernel events are detected, but absence of an
+exception must not be interpreted as support for exact surface evaluation.
+The field can be discontinuous there and may require a specified one-sided or
+principal-value convention. The floating-point guards do not impose an
+arbitrary minimum distance. Finally, DDF cancellation sensitivity remains a
+separate issue and must be assessed on the derived DDF quantity itself.
 
 ## DDF cancellation sensitivity
 

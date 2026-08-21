@@ -6,9 +6,18 @@ from .analytic import (
     cylinder_center_demagnetizing_field,
     sphere_demagnetizing_field,
 )
-from .surface import SurfaceChargeSolver, TriangleQuadratureSolver
+from .surface import (
+    AdaptiveConvergenceError,
+    AdaptivePointDiagnostics,
+    AdaptiveTriangleQuadratureSolver,
+    SurfaceChargeSolver,
+    TriangleQuadratureSolver,
+)
 
 __all__ = [
+    "AdaptiveConvergenceError",
+    "AdaptivePointDiagnostics",
+    "AdaptiveTriangleQuadratureSolver",
     "SurfaceChargeSolver",
     "TriangleQuadratureSolver",
     "cylinder_axis_demagnetizing_field",
