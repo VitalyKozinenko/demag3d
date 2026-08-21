@@ -13,6 +13,13 @@ triangle quadrature reduce planar-face integration error but do not remove
 mesh geometry error. A nonzero absolute tolerance is recommended when fields
 may approach zero, and exact on-surface evaluation is not supported.
 
+Closed reactor meshes can be generated from generic axisymmetric `[z, radius]`
+profiles, including flat, conical, and sampled hemispherical bottoms. Curved
+profile and azimuthal resolution are controlled separately, and adaptive
+quadrature is recommended for demanding near-surface or cap-sensitive field
+evaluation. See
+[`docs/GEOMETRY.md`](docs/GEOMETRY.md) for the profile and closure conventions.
+
 ## Installation
 
 Python 3.12 or newer is required. From the repository root, create and activate
