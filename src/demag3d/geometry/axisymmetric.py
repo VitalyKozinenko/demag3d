@@ -232,3 +232,68 @@ def hemispherical_bottom_profile(
             "parameters must produce finite, strictly increasing profile coordinates"
         )
     return profile
+
+
+def spherical_cap_bottom_profile(
+    radius: float,
+    cap_depth: float,
+    cylinder_height: float,
+    n_bottom: int = 16,
+    z0: float = 0.0,
+) -> NDArray[np.float64]:
+    """Return an upward profile for a spherical-cap bottom and cylinder.
+
+    ``n_bottom`` is the number of equal-angle meridional sections between the
+    bottom tip and the cap-cylinder join. The supported reactor family has
+    ``0 < cap_depth <= radius``. The returned profile owns its data and
+    contains the tip and join exactly once each.
+
+    The cap is sampled using the stable half-angle form
+    ``z - z0 = 2*a*sin(theta/2)**2`` rather than subtracting nearly equal
+    terms for shallow caps. Here ``a`` is the generating-sphere radius and
+    ``theta`` is sampled uniformly in spherical meridional arc length.
+    """
+
+    radius_value = _validated_real_scalar("radius", radius)
+    depth_value = _validated_real_scalar("cap_depth", cap_depth)
+    height_value = _validated_real_scalar("cylinder_height", cylinder_height)
+    z0_value = _validated_real_scalar("z0", z0)
+    if radius_value <= 0.0:
+        raise ValueError("radius must be positive")
+    if depth_value <= 0.0:
+        raise ValueError("cap_depth must be positive")
+    if depth_value > radius_value:
+        raise ValueError("cap_depth must be <= radius")
+    if height_value < 0.0:
+        raise ValueError("cylinder_height must be non-negative")
+    n_sections = _validated_subdivision("n_bottom", n_bottom, 2)
+
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+        depth_ratio = depth_value / radius_value
+        sphere_radius = 0.5 * radius_value * (
+            1.0 / depth_ratio + depth_ratio
+        )
+        theta_end = 2.0 * np.arctan2(depth_value, radius_value)
+        theta = np.linspace(0.0, theta_end, n_sections + 1)
+        profile = np.column_stack(
+            (
+                z0_value + sphere_radius * (2.0 * np.sin(theta / 2.0) ** 2),
+                sphere_radius * np.sin(theta),
+            )
+        )
+        join_z = z0_value + depth_value
+        top_z = join_z + height_value
+
+    profile[0] = (z0_value, 0.0)
+    profile[-1] = (join_z, radius_value)
+    if height_value > 0.0:
+        profile = np.vstack((profile, (top_z, radius_value)))
+    if (
+        not np.isfinite(sphere_radius)
+        or not np.all(np.isfinite(profile))
+        or np.any(np.diff(profile[:, 0]) <= 0.0)
+    ):
+        raise ValueError(
+            "parameters must produce finite, strictly increasing profile coordinates"
+        )
+    return profile

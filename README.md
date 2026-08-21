@@ -14,10 +14,11 @@ mesh geometry error. A nonzero absolute tolerance is recommended when fields
 may approach zero, and exact on-surface evaluation is not supported.
 
 Closed reactor meshes can be generated from generic axisymmetric `[z, radius]`
-profiles, including flat, conical, and sampled hemispherical bottoms. Curved
-profile and azimuthal resolution are controlled separately, and adaptive
-quadrature is recommended for demanding near-surface or cap-sensitive field
-evaluation. See
+profiles, including flat, conical, and rounded bottoms. Rounded bottoms can be
+parameterized continuously from shallow spherical caps to a hemisphere.
+Curved profile and azimuthal resolution are controlled separately, and
+adaptive quadrature is recommended for demanding near-surface or cap-sensitive
+field evaluation. See
 [`docs/GEOMETRY.md`](docs/GEOMETRY.md) for the profile and closure conventions.
 
 Regular axisymmetric r-z grids can store meridional `H_demag` and `B_DDF`

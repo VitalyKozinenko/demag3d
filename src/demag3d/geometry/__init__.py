@@ -2,6 +2,7 @@
 
 from .axisymmetric import (
     hemispherical_bottom_profile,
+    spherical_cap_bottom_profile,
     triangulated_surface_of_revolution,
 )
 from .mesh import TriangleMesh
@@ -12,6 +13,7 @@ __all__ = [
     "Sphere",
     "TriangleMesh",
     "hemispherical_bottom_profile",
+    "spherical_cap_bottom_profile",
     "triangulated_cylinder",
     "triangulated_sphere",
     "triangulated_surface_of_revolution",

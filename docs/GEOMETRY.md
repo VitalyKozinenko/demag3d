@@ -88,6 +88,57 @@ a correctness defect, but reasonably balanced meridional and azimuthal
 refinement is recommended, especially for adaptive calculations near the
 wall. No single ratio is appropriate for every geometry and field location.
 
+## Spherical-cap-bottom profile
+
+`spherical_cap_bottom_profile(radius, cap_depth, cylinder_height,
+n_bottom=16, z0=0.0)` generalizes the rounded reactor bottom from a shallow
+spherical cap through a hemisphere. The profile begins at the bottom tip
+`(z0, 0)`. The cap joins the cylindrical wall at
+`(z0 + cap_depth, radius)`, and the optional cylindrical section ends at
+`(z0 + cap_depth + cylinder_height, radius)`.
+
+The parameters are:
+
+- `radius`: positive cylindrical join radius \(R\);
+- `cap_depth`: positive tip-to-join axial depth \(h\), with
+  \(0 < h \leq R\);
+- `cylinder_height`: non-negative height \(H\) above the cap-cylinder join;
+- `n_bottom`: integer number of meridional cap intervals, at least two, so
+  the curved cap contains `n_bottom + 1` points including both landmarks;
+- `z0`: finite axial coordinate of the bottom tip.
+
+Depths greater than the cylindrical radius are intentionally excluded from
+this reactor family. Such a major spherical cap reaches beyond the specified
+cylindrical join radius before returning to the join and is not the rounded
+bottom shape studied here. A zero-depth flat bottom remains represented by an
+ordinary cylinder rather than as a special spherical-cap limit.
+
+The generating sphere radius is
+
+\[
+a=\frac{R^2+h^2}{2h},
+\]
+
+and the sampled angular extent is
+
+\[
+\theta_\mathrm{end}=2\operatorname{atan2}(h,R).
+\]
+
+Angles are uniformly spaced from zero through
+\(\theta_\mathrm{end}\), which is uniform sampling in spherical meridional
+arc length. For numerical stability on shallow caps, the axial coordinate is
+calculated with the half-angle expression
+
+\[
+z-z_0=2a\sin^2(\theta/2)
+\]
+
+rather than as a subtraction of nearly equal large terms. The radial
+coordinate is \(r=a\sin\theta\). Requested tip, join, and cylindrical-top
+coordinates are assigned analytically so the cylinder does not acquire a
+spurious slope from floating-point endpoint mismatch.
+
 ## Mesh diagnostics
 
 `TriangleMesh.surface_area` is the sum of all triangle areas and is

@@ -105,6 +105,12 @@ Neither volume is the volume enclosed by the finite-`n_azimuth` polygonal
 `TriangleMesh`. Target-profile approximation, finite-azimuth mesh geometry,
 volume sampling, and triangle surface integration remain distinct.
 
+For spherical-cap reactor bottoms, the target-geometry control `n_bottom` is
+independent of the study-quadrature controls `z_panels`, `z_order`,
+`radial_panels`, and `radial_order`. Changing `n_bottom` changes the
+piecewise-linear target approximation but does not change the sample count for
+fixed study controls.
+
 ## Target-boundary clearance
 
 Each quadrature stores `target_boundary_clearance`, the same meridional
