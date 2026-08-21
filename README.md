@@ -26,7 +26,9 @@ maps, together with the local scalar projections `N_parallel` and
 interior masks and target-boundary clearance keep unsupported surface cells
 separate from evaluated cells. See
 [`docs/FIELDMAPS.md`](docs/FIELDMAPS.md) for indexing, mask, and accuracy
-details.
+details. An optional Matplotlib layer plots native half-plane maps, axial-M
+mirrored cross-sections, and exact-grid centerlines without changing the
+underlying field-map data.
 
 ## Installation
 
@@ -35,6 +37,18 @@ the environment of your choice, then run:
 
 ```console
 python -m pip install -e ".[dev]"
+```
+
+Install the optional visualization support with:
+
+```console
+python -m pip install -e ".[plot]"
+```
+
+To run the complete test suite, including Matplotlib visualization tests, use:
+
+```console
+python -m pip install -e ".[dev,plot]"
 ```
 
 ## Tests

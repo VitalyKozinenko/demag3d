@@ -133,6 +133,67 @@ not axisymmetric. The phi=0 map is only one slice and must not be rotated
 around z while keeping `M` fixed to synthesize a full three-dimensional
 field.
 
+## Visualization
+
+Install the optional Matplotlib dependency with `python -m pip install
+-e ".[plot]"`. Importing `demag3d` itself does not require Matplotlib; the
+dependency is loaded only when a plotting function is called.
+
+`plot_axisymmetric_scalar_map` supports `H_r`, `H_phi`, `H_z`, `B_DDF_r`,
+`B_DDF_phi`, `B_DDF_z`, `N_parallel`, and `x_parallel`. H fields remain in
+A/m, B fields remain in tesla, and the two parallel factors are dimensionless.
+The function returns `(figure, axes, scalar_artist, colorbar)` and never calls
+`plt.show()`. It displays the stored regular-grid values without interpolating
+calculated fields. NaN cells lie outside the valid sampling domain and are
+masked, not filled with zero. The finite-area Matplotlib `QuadMesh` is also
+clipped in data coordinates to the exact target liquid cross-section described
+by `grid.target_profile`, so rendered cells around valid sample points cannot
+extend beyond that target boundary. Clipping changes only rendering: it does
+not modify field-map values, `valid_mask`, `target_boundary_clearance`, or
+quadrature accuracy. Optional symmetric color limits use the largest absolute
+finite value without mutating the field map. An exactly zero finite map uses
+the deterministic display-only interval `[-1, 1]` to avoid degenerate color
+normalization; its data remain zero.
+
+The default half-plane view plots the stored phi=0 slice directly, with r on
+the horizontal axis and z vertically. This native representation is valid for
+arbitrary uniform magnetization. Its transverse component labels retain their
+native cylindrical meaning: `H_r`, `H_phi`, `B_DDF,r`, and `B_DDF,phi`.
+
+`full_cross_section=True` mirrors the slice onto a signed x axis. This symmetry
+view accepts magnetization as numerically axial when the transverse magnitude
+divided by the total magnitude is at most `1e-12`; zero magnetization is also
+axial for quantities that are defined at zero M. This small relative threshold
+is a visualization symmetry tolerance, not a statement that a nonzero
+transverse magnetization is mathematically zero. Genuinely transverse or
+oblique magnetization remains rejected.
+
+In the axial-M full-plane representation, `H_z`, `B_DDF_z`, `N_parallel`, and
+`x_parallel` are even and retain their native labels. The positive-r `H_r` and
+`H_phi` samples are Cartesian `H_x` and `H_y` at phi=0. Their odd mirrored
+values on the negative-x side therefore represent global Cartesian plane
+components and are labeled `H_x` and `H_y`, not local cylindrical `H_r` and
+`H_phi`. Likewise, mirrored `B_DDF_r` and `B_DDF_phi` are labeled `B_DDF,x`
+and `B_DDF,y`. The azimuthal/y components should already be numerically small
+for an ideal axisymmetric axial-M calculation.
+
+The overlaid target outline is constructed from `grid.target_profile`. Flat
+endpoint caps are drawn only when the corresponding endpoint radius is
+positive, and the z axis is never drawn as a physical wall. This is the
+intended piecewise-linear target outline, not the outline of the finite
+triangulated solver mesh.
+
+`plot_axis_centerline` plots a selected scalar quantity against z using only
+valid cells in the exact `r=0` grid column. It does not interpolate missing
+values and raises `ValueError` if the grid has no exact zero-radius column or
+if that column has no valid finite samples for the selected quantity.
+
+Visualization and target clipping do not improve numerical accuracy. A
+smooth-looking, neatly clipped color map does not demonstrate target-geometry
+convergence, quadrature convergence, or adequate near-wall resolution. The
+plotted map must be validated independently, and all target-geometry versus
+integration-error caveats in this document still apply.
+
 ## Accuracy responsibilities
 
 Target-geometry error and triangle-integration error remain separate. Profile
