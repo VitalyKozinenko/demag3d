@@ -20,6 +20,14 @@ quadrature is recommended for demanding near-surface or cap-sensitive field
 evaluation. See
 [`docs/GEOMETRY.md`](docs/GEOMETRY.md) for the profile and closure conventions.
 
+Regular axisymmetric r-z grids can store meridional `H_demag` and `B_DDF`
+maps, together with the local scalar projections `N_parallel` and
+`x_parallel`. Each grid retains its generating target profile, while strict-
+interior masks and target-boundary clearance keep unsupported surface cells
+separate from evaluated cells. See
+[`docs/FIELDMAPS.md`](docs/FIELDMAPS.md) for indexing, mask, and accuracy
+details.
+
 ## Installation
 
 Python 3.12 or newer is required. From the repository root, create and activate
