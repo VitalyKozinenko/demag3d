@@ -9,7 +9,10 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from demag3d.fields import local_ddf_field
-from demag3d.geometry.axisymmetric import _validated_profile
+from demag3d.geometry.axisymmetric import (
+    _point_to_profile_clearance,
+    _validated_profile,
+)
 
 
 class _DemagnetizingFieldSolver(Protocol):
@@ -82,43 +85,6 @@ def profile_radius_at_z(
 
     radii = np.interp(z_array, profile_array[:, 0], profile_array[:, 1])
     return float(radii) if z_array.ndim == 0 else radii
-
-
-def _point_to_profile_clearance(
-    points: NDArray[np.float64], profile: NDArray[np.float64]
-) -> NDArray[np.float64]:
-    """Return minimum distance from ``(z, r)`` points to the target boundary."""
-
-    segments = [
-        (profile[index], profile[index + 1])
-        for index in range(len(profile) - 1)
-    ]
-    if profile[0, 1] > 0.0:
-        segments.append(
-            (np.array([profile[0, 0], 0.0]), profile[0])
-        )
-    if profile[-1, 1] > 0.0:
-        segments.append(
-            (np.array([profile[-1, 0], 0.0]), profile[-1])
-        )
-
-    minimum = np.full(len(points), np.inf)
-    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
-        for start, end in segments:
-            direction = end - start
-            length_squared = float(direction @ direction)
-            projection = ((points - start) @ direction) / length_squared
-            projection = np.clip(projection, 0.0, 1.0)
-            closest = start + projection[:, None] * direction
-            difference = points - closest
-            distance = np.hypot(difference[:, 0], difference[:, 1])
-            minimum = np.minimum(minimum, distance)
-    if not np.all(np.isfinite(minimum)):
-        raise FloatingPointError(
-            "profile coordinates are outside the safe floating-point range "
-            "for boundary-clearance calculation"
-        )
-    return minimum
 
 
 @dataclass(frozen=True)

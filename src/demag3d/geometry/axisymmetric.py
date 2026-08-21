@@ -58,6 +58,44 @@ def _validated_profile(profile: ArrayLike) -> NDArray[np.float64]:
     return profile_array
 
 
+def _point_to_profile_clearance(
+    points: NDArray[np.float64], profile: NDArray[np.float64]
+) -> NDArray[np.float64]:
+    """Return minimum meridional distance from ``(z, r)`` points to a profile.
+
+    The profile must already satisfy :func:`_validated_profile`. Endpoint cap
+    segments are included when their radii are positive; the symmetry axis is
+    not a physical boundary.
+    """
+
+    segments = [
+        (profile[index], profile[index + 1])
+        for index in range(len(profile) - 1)
+    ]
+    if profile[0, 1] > 0.0:
+        segments.append((np.array([profile[0, 0], 0.0]), profile[0]))
+    if profile[-1, 1] > 0.0:
+        segments.append((np.array([profile[-1, 0], 0.0]), profile[-1]))
+
+    minimum = np.full(len(points), np.inf)
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+        for start, end in segments:
+            direction = end - start
+            length_squared = float(direction @ direction)
+            projection = ((points - start) @ direction) / length_squared
+            projection = np.clip(projection, 0.0, 1.0)
+            closest = start + projection[:, None] * direction
+            difference = points - closest
+            distance = np.hypot(difference[:, 0], difference[:, 1])
+            minimum = np.minimum(minimum, distance)
+    if not np.all(np.isfinite(minimum)):
+        raise FloatingPointError(
+            "profile coordinates are outside the safe floating-point range "
+            "for boundary-clearance calculation"
+        )
+    return minimum
+
+
 def triangulated_surface_of_revolution(
     profile: ArrayLike, n_azimuth: int = 64
 ) -> TriangleMesh:

@@ -8,6 +8,18 @@ from .fieldmaps import (
     evaluate_axisymmetric_field_map,
     profile_radius_at_z,
 )
+from .studies import (
+    AXIAL_MAGNETIZATION_RELATIVE_TOLERANCE,
+    AxisymmetricVolumeFieldSample,
+    AxisymmetricVolumeQuadrature,
+    WeightedEmpiricalCDF,
+    WeightedScalarStatistics,
+    axisymmetric_volume_quadrature,
+    axisymmetric_volume_statistics,
+    evaluate_axisymmetric_volume_field,
+    target_profile_volume,
+    weighted_cdf,
+)
 from .visualization import (
     AxisymmetricScalarPlotData,
     ScalarQuantity,
@@ -21,14 +33,22 @@ from .visualization import (
 
 __all__ = [
     "MU_0",
+    "AXIAL_MAGNETIZATION_RELATIVE_TOLERANCE",
     "AxisymmetricFieldMap",
     "AxisymmetricGrid",
     "AxisymmetricScalarPlotData",
+    "AxisymmetricVolumeFieldSample",
+    "AxisymmetricVolumeQuadrature",
     "ScalarQuantity",
+    "WeightedEmpiricalCDF",
+    "WeightedScalarStatistics",
     "axisymmetric_target_clip_polygon",
     "axisymmetric_target_outline",
     "axisymmetric_grid_from_profile",
+    "axisymmetric_volume_quadrature",
+    "axisymmetric_volume_statistics",
     "evaluate_axisymmetric_field_map",
+    "evaluate_axisymmetric_volume_field",
     "local_ddf_field",
     "magnetization_induced_B_macro",
     "plot_axis_centerline",
@@ -36,5 +56,7 @@ __all__ = [
     "prepare_axisymmetric_scalar_map",
     "profile_radius_at_z",
     "resolve_axisymmetric_quantity",
+    "target_profile_volume",
+    "weighted_cdf",
 ]
 __version__ = "0.1.0"

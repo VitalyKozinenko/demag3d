@@ -1,0 +1,227 @@
+# Axisymmetric volume studies
+
+Axisymmetric field maps are useful for inspection, but an arithmetic average
+of their r-z pixels is not a physical volume average. Pixels at larger radius
+represent more material. The full surface-of-revolution volume element is
+
+\[
+dV = 2\pi r\,dr\,dz.
+\]
+
+With
+
+\[
+u=r^2, \qquad du=2r\,dr,
+\]
+
+the measure is
+
+\[
+dV=\pi\,du\,dz.
+\]
+
+## Segmentation-independent normalized sampling
+
+`axisymmetric_volume_quadrature` uses four explicit integration controls:
+
+```python
+axisymmetric_volume_quadrature(
+    profile,
+    z_panels=8,
+    z_order=2,
+    radial_panels=8,
+    radial_order=2,
+)
+```
+
+These defaults are a useful demonstration configuration, not a declaration
+of scientific convergence. The requested statistics must be checked under
+refinement.
+
+Define normalized axial position
+
+\[
+\zeta=\frac{z-z_{\min}}{z_{\max}-z_{\min}}, \qquad 0\leq\zeta\leq1.
+\]
+
+The interval in zeta is divided into `z_panels` equal panels, with a local
+`z_order` Gauss-Legendre rule in each. Profile knots are not inserted as
+additional integration boundaries. The radius at each physical z node is
+obtained from the exact piecewise-linear target-profile interpolation.
+Consequently, the number and normalized locations of axial samples do not
+depend on how many rows represent the profile. A kink may lie inside a panel;
+its numerical integration error is reduced by axial refinement.
+
+At each z node define normalized enclosed-volume radius
+
+\[
+q=\frac{u}{R(z)^2}=\frac{r^2}{R(z)^2}, \qquad 0\leq q\leq1.
+\]
+
+The q interval is divided into `radial_panels` equal panels with a local
+`radial_order` rule in each. Thus
+
+\[
+r=R(z)\sqrt q,
+\qquad
+du=R(z)^2\,dq,
+\]
+
+and every physical weight is
+
+\[
+w=\pi\,w_z^{(\mathrm{physical})}R(z)^2w_q.
+\]
+
+There is no additional factor of r, \(2\pi\), or one half. For ordinary
+profiles with nonzero interior, the field-sample count is exactly
+
+```text
+z_panels * z_order * radial_panels * radial_order.
+```
+
+It is independent of the number of target-profile segments. The quadrature
+stores all four controls, total axial and radial node counts, physical points
+and weights, and the per-point `zeta` and `q` coordinates as immutable
+provenance.
+
+## Exact target volume and numerical volume
+
+Quadrature weights represent the smooth circular revolution of the
+piecewise-linear `target_profile`. `target_profile_volume` independently sums
+the exact frustum formula
+
+\[
+V_i=\frac{\pi\Delta z}{3}(r_0^2+r_0r_1+r_1^2).
+\]
+
+Because normalized axial panels do not automatically stop at profile knots,
+low-resolution numerical quadrature need not reproduce this exact target
+volume. `AxisymmetricVolumeQuadrature.volume`, `target_profile_volume`, and
+`relative_volume_error` make that distinction explicit. Numerical volume
+must converge toward the exact target-profile value under axial refinement.
+
+Neither volume is the volume enclosed by the finite-`n_azimuth` polygonal
+`TriangleMesh`. Target-profile approximation, finite-azimuth mesh geometry,
+volume sampling, and triangle surface integration remain distinct.
+
+## Target-boundary clearance
+
+Each quadrature stores `target_boundary_clearance`, the same meridional
+piecewise-linear target-profile distance used by field maps. It includes
+positive-radius endpoint caps and excludes the symmetry axis. The convenience
+properties `minimum_target_boundary_clearance` and
+`normalized_minimum_target_boundary_clearance` summarize the closest sample;
+the normalized value uses the maximum target-profile radius.
+
+This is target-profile clearance, not distance to the finite triangular mesh.
+It does not prove fixed triangle-quadrature accuracy. Increasing axial or
+radial sampling generally moves some Gauss nodes closer to caps, walls,
+corners, profile kinks, or tips. A higher volume rule can therefore expose
+more surface-field integration error, even while improving volume sampling.
+
+## Axisymmetric field representation
+
+For axial uniform magnetization, the desired smooth-target field is
+axisymmetric. S6-A evaluates representative points in the phi=0 plane and
+assigns their weights to the full target volume. A finite-azimuth mesh has
+only discrete rotational symmetry, so `n_azimuth` convergence remains
+independent and mandatory.
+
+For transverse or oblique magnetization, a single phi=0 slice does not
+represent a full-volume distribution. The evaluator therefore requires the
+transverse-to-total magnetization ratio to be no larger than `1e-12`. This is
+an axisymmetric-study representation assumption, not a restriction of the
+magnetostatic solvers.
+
+## Volume-weighted statistics and distributions
+
+`axisymmetric_volume_statistics` uses physical volume weights directly. Its
+default quantity is
+
+\[
+x_\parallel=\frac13-N_\parallel,
+\]
+
+which satisfies
+
+\[
+B_{\mathrm{DDF},z}=\mu_0M_zx_\parallel
+\]
+
+for axial uniform magnetization. Scalar H, local-DDF components, and
+`N_parallel` are also supported. Never substitute unweighted sample counts or
+image pixels for volume weights.
+
+`WeightedScalarStatistics` returns exact deterministic statistics of the
+supplied discrete weighted sample. Standard deviation is the population
+value. Sign fractions use exact comparisons with zero. Weighted quantiles use
+the deterministic empirical CDF: sort values in stable ascending order,
+define
+
+\[
+C_i=\frac{\sum_{j\leq i}w_j}{\sum_jw_j},
+\]
+
+and return the first observed value for which \(C_i\geq p\). The convention is
+not an interpolation of the continuous liquid distribution.
+
+Interpreting p05, p50, p95, or sign fractions as continuous-volume properties
+requires explicit sampling-convergence tests. Smooth moments can be exactly
+or accurately integrated while empirical distribution statistics remain
+sparse and visibly unconverged. Distribution convergence need not be
+monotonic.
+
+When `x_parallel` is near zero it is a cancellation residual, so convergence
+must be assessed on x itself rather than inferred only from H. See the
+cancellation discussion in [NUMERICS.md](NUMERICS.md#ddf-cancellation-sensitivity).
+
+## Field-integration policy for scientific studies
+
+`TriangleQuadratureSolver` output is not automatically field-converged for a
+volume study. A scientifically reported volume statistic must use either:
+
+1. `AdaptiveTriangleQuadratureSolver` or an independently exact reference at
+   the study observation points; or
+2. `TriangleQuadratureSolver` after demonstrating agreement with a reference
+   method on the exact same point set, to tolerances relevant to every
+   reported statistic.
+
+The generic evaluator continues to accept either solver. Fixed quadrature is
+useful for diagnostics and validated regimes, but finite output and positive
+target clearance are not accuracy certificates. Fixed-versus-reference
+comparisons must not silently use different observation points.
+
+## Three independent convergence studies
+
+A reactor comparison must distinguish:
+
+1. **Volume-sampling convergence:** refine z and q panels/orders while keeping
+   the target geometry and field method fixed. Check moments and empirical
+   distributions separately.
+2. **Field-integration convergence:** compare fixed, adaptive, or exact
+   surface integration on the same observation points. Refining the volume
+   rule alone does not improve the field at any point.
+3. **Target-geometry convergence:** refine `n_azimuth` and curved meridional
+   geometry such as `n_bottom`, while controlling volume sampling
+   independently.
+
+None of these establishes either of the others.
+
+## Suggested workflow
+
+For smooth moments, begin with a common moderate rule having roughly sixteen
+axial and sixteen q nodes, then at least double both effective node counts and
+compare the requested outputs. This is a starting workflow, not a universal
+threshold.
+
+For p05, p50, p95, sign fractions, or other distribution features, use
+substantially denser sampling and refine until those quantities themselves
+meet declared absolute tolerances. Separately repeat the field-integration and
+target-geometry checks above.
+
+`examples/compare_axisymmetric_geometries.py` is a sampling and validation
+demonstration. It uses the known synthetic quantity q to show common sampling
+and distribution convergence without presenting unconverged reactor-field
+rankings. Its compact cylinder field calculation is explicitly a
+field-validation diagnostic, not a geometry comparison.

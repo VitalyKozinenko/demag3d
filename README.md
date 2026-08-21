@@ -30,6 +30,18 @@ details. An optional Matplotlib layer plots native half-plane maps, axial-M
 mirrored cross-sections, and exact-grid centerlines without changing the
 underlying field-map data.
 
+Axisymmetric target volumes can also be sampled with segmentation-independent
+Gauss-Legendre panels in normalized axial position and normalized
+enclosed-volume radius `q=r^2/R(z)^2`. The resulting physical volume weights
+support distributions and volume-weighted statistics of `x_parallel`,
+`N_parallel`, and scalar field components without treating r-z pixels as
+equal volumes. Exact target volume, numerical-volume error, normalized sample
+coordinates, and target-boundary clearance remain available as study
+provenance. See [`docs/STUDIES.md`](docs/STUDIES.md) for the three independent
+volume-sampling, field-integration, and target-geometry convergence
+requirements. The accompanying geometry example demonstrates sampling and
+field validation; it does not rank reactor geometries.
+
 ## Installation
 
 Python 3.12 or newer is required. From the repository root, create and activate
