@@ -287,6 +287,106 @@ production error to the infinite-resolution limit was approximately
 moment tolerance. This margin is adequate but is the tightest calibrated
 margin.
 
+## Reactor volume-sampling calibration
+
+`examples/reactor_volume_sampling_convergence.py` performs the separate
+S6-E-B calibration of the axisymmetric volume/distribution sampling rule. The
+mesh settings are frozen at the S6-E-A production values throughout its main
+study: `n_azimuth=96` and, for spherical caps, `n_bottom=16`. It uses
+`AnalyticTriangleSolver`. Consequently, only `z_panels`, `z_order`,
+`radial_panels`, and `radial_order` change in the main comparisons.
+
+The representative set deliberately covers both reactor normalizations and
+the complete calibrated depth range. At fixed `R=1`, `T=2` it contains the
+flat reactor; cones at `h/R=0.5`, `0.7`, and `1.5`; and spherical caps at
+`h/R=0.1`, `0.5`, and `1.0`. At fixed smooth volume `V=2*pi` it contains cones
+at `h/R=1.1` and `1.5` and caps at `h/R=0.1` and `1.0`. The `0.7` and `1.1`
+cone depths are intentionally awkward with respect to the tested normalized
+axial panel sequences. They prevent favorable profile-knot alignment from
+deciding the common rule.
+
+Sampling rules with different controls have different observation points.
+S6-E-B therefore never forms pointwise field differences between rules.
+Convergence is judged from direct absolute differences in the existing
+volume-weighted `x_parallel` moments, empirical weighted-CDF quantiles,
+`p95-p05`, and sign fractions. Quantiles and sign fractions can converge
+stepwise or non-monotonically, so no asymptotic power law is assigned to
+them. Richardson-like residual estimates are reported only for moment
+sequences that exhibit a credible smooth power law.
+
+The primary isotropic sequence uses second-order Gauss-Legendre rules and
+`z_panels=radial_panels` equal to `4`, `6`, `8`, `12`, `16`, `24`, `32`, `48`,
+and `64`. The previous 48-panel, 9,216-point finite reference was challenged
+by the 64-panel, 16,384-point rule on four difficult cases. Separate axial and
+radial studies, and equal-node-count order-2/order-3/order-4 comparisons,
+check whether a common anisotropic rule or higher polynomial order is
+justified. The existing two-case high-mesh check used the earlier 48/2/24/2
+production rule and 48/2/48/2 finite reference. It established that the
+observed sampling behavior was not peculiar to the production mesh, but it
+did not directly test the final 64-panel rules and was not rerun solely for
+the final settings correction.
+
+Total quadrature-volume error is retained as a secondary diagnostic. It is
+the difference between `AxisymmetricVolumeQuadrature.volume` and the exact
+`target_profile_volume`. For caps, the separate difference between
+`target_profile_volume` and `smooth_volume` remains frozen finite-`n_bottom`
+profile-geometry error and is not attributed to sampling. Accurate total
+volume alone does not certify distribution convergence.
+
+The frozen S6-E-B settings are:
+
+- production: `z_panels=64`, `z_order=2`, `radial_panels=24`, and
+  `radial_order=2` (6,144 points);
+- practical finite reference: `z_panels=64`, `z_order=2`,
+  `radial_panels=64`, and `radial_order=2` (16,384 points).
+
+The calibration found axial convergence to be controlling and radial
+convergence to be faster. The independent review found that the earlier
+48/2/24/2 production rule remained within every required tolerance against
+64/2/64/2, but its moment differences were approximately `1.307e-4` for the
+fixed cone at `h/R=0.7` and `1.416e-4` for the fixed cap at `h/R=0.1`. Those
+two results exceeded the preferred `1e-4` moment target. For the same five
+targeted cases, changing only the production axial panel count to 64 reduced
+the largest 64/2/24/2-to-64/2/64/2 moment difference to approximately
+`3.248e-6`; radial 24 remained within every preferred distribution target.
+
+The final direct calculation repeated 64/2/24/2 versus the practical finite
+64/2/64/2 reference on all 11 representative geometries. Every case met both
+the required and preferred finite-reference targets. The largest moment,
+quantile, spread, and sign-fraction differences were respectively
+`6.056e-6`, `3.382e-4`, `4.227e-4`, and `1.085e-3`. These are production-to-
+finite-reference differences. They are not measured errors relative to the
+unknown infinite-sampling limit.
+
+The preceding 48/2/48/2-to-64/2/64/2 challenge produced moment increments of
+approximately `1.422e-4` for the fixed cone at `h/R=0.7` and `1.405e-4` for
+the fixed cap at `h/R=0.1`. This explains why 48 axial panels had limited
+preferred-level margin. It does not measure the residual 64-panel error to
+the infinite-sampling limit. The selected 64/2/64/2 rule is therefore called
+a practical finite reference, not a converged or infinite-sampling reference.
+
+Using the preceding `1.422e-4` increment as a conservative residual sampling
+scale, the five-case review estimated a final-rule diagnostic of approximately
+`1.455e-4`. Incorporating the all-11 final moment maximum updates that
+finite-resolution diagnostic to approximately `1.483e-4`. Adding it to the
+separate prior mesh contribution of `1.720e-4` gives a simple conservative
+mesh-plus-sampling diagnostic of approximately `3.203e-4`. Neither diagnostic
+is a rigorous error bound or a measured infinite-resolution error. Mesh and
+sampling errors remain separate, their signs are not assumed, and the sum is
+only context for interpreting later physical differences.
+
+Same-node-count comparisons showed no uniform advantage for higher Gaussian
+order across moments, empirical quantiles, spread, and sign fractions. Order
+2 remains selected. The final rule is anisotropic because axial refinement
+controlled the difficult cases while 24 radial panels remained within the
+preferred targets at axial resolution 64. Production has 33.3% more points
+than the earlier 4,608-point rule; realized runtime remains hardware- and
+geometry-dependent.
+
+These settings calibrate numerical sampling only and imply no physical
+ordering of reactor shapes. They apply only over the calibrated domain:
+cones with `0 <= h/R <= 1.5` and spherical caps with `0 < h/R <= 1.0`.
+
 ## Comparable axisymmetric reactor families
 
 Reactor-bottom comparisons support two distinct physical normalizations. Both
