@@ -219,6 +219,74 @@ A reactor comparison must distinguish:
 
 None of these establishes either of the others.
 
+## Reactor mesh-convergence calibration
+
+`examples/reactor_mesh_convergence.py` calibrates the physical mesh geometry
+used by later uniform-magnetization reactor studies.  It uses
+`AnalyticTriangleSolver`, which removes per-triangle surface-quadrature
+convergence for the supplied planar mesh.  This does not remove either of the
+two remaining geometry approximations:
+
+1. `n_azimuth` controls the polygonal approximation made when every target
+   profile is revolved;
+2. `n_bottom` controls the piecewise-linear meridional approximation of a
+   smooth spherical-cap target profile.
+
+For caps the study reports target-profile minus smooth-volume error separately
+from mesh minus target-profile volume error.  Equal-volume reactor heights
+remain normalized by analytical smooth volume and are never adjusted to
+compensate either finite mesh.
+
+Production mesh settings are selected from stability of the complete
+volume-weighted `x_parallel` distribution.  Moment, quantile, spread, and sign
+fraction differences are judged in absolute dimensionless x units.  In
+particular, `x_parallel = 1/3 - N_parallel` may be small through cancellation,
+so a large relative change in x can represent only a small absolute change in
+the demagnetizing factor.  Same-point `n_azimuth` comparisons additionally use
+a volume-weighted RMS field difference; isolated `n_bottom` comparisons do
+not use pointwise differences because changing the target profile changes the
+observation points.
+
+The calibration deliberately holds the volume study rule fixed while the
+mesh is refined.  Volume/distribution sampling is an independent convergence
+dimension and is calibrated separately in S6-E-B; mesh refinement results
+must not be interpreted as that later sampling study.
+
+The frozen calibration applies to the currently intended depth domain:
+
+- cones: $0 \leq h/R \leq 1.5$;
+- spherical caps: $0 < h/R \leq 1.0$.
+
+It covers the existing fixed-envelope and equal-smooth-volume comparison
+families. Materially deeper cones require additional mesh calibration; these
+settings are not claimed to be universal for arbitrary cone depth.
+
+The completed S6-E-A calibration tested flat, conical, shallow-cap,
+medium-cap, and hemispherical cases under both comparison conventions. Direct
+production-versus-finite-reference comparisons met every declared absolute x
+tolerance with the selected controls:
+
+- production: `n_azimuth=96` and spherical-cap `n_bottom=16`;
+- reference: `n_azimuth=256` and spherical-cap `n_bottom=96`.
+
+The reference controls are intended for occasional convergence spot checks,
+not every production sweep point. The `n_bottom` control applies only to
+spherical caps. Combined production/reference comparisons for all five
+representative caps were repeated with both the 256-point primary volume rule
+and the 576-point dense rule. Both rules supported the same mesh selection;
+this agreement does not establish volume-sampling convergence.
+
+Finite-reference agreement and estimated convergence to infinite geometry
+resolution are distinct evidence. An independent review challenged selected
+`n_azimuth=256` results with `n_azimuth=384` and selected `n_bottom=96`
+results with `n_bottom=128`. The residual reference corrections were small
+enough to support the finite reference settings for the declared production
+tolerances. For azimuthal moment-like quantities, the tightest estimated
+production error to the infinite-resolution limit was approximately
+`1.72e-4` for the fixed-envelope cone at `h/R=1.5`, against the `2e-4`
+moment tolerance. This margin is adequate but is the tightest calibrated
+margin.
+
 ## Comparable axisymmetric reactor families
 
 Reactor-bottom comparisons support two distinct physical normalizations. Both
