@@ -12,6 +12,11 @@ with estimator diagnostics and explicit max-depth failure. Fixed and adaptive
 triangle quadrature reduce planar-face integration error but do not remove
 mesh geometry error. A nonzero absolute tolerance is recommended when fields
 may approach zero, and exact on-surface evaluation is not supported.
+`AnalyticTriangleSolver` analytically integrates the constant surface charge
+on every planar triangle for uniform magnetization. It removes per-triangle
+quadrature error for the supplied mesh, while retaining finite-mesh geometry
+and floating-point error; exact source-surface observations remain
+unsupported.
 
 Closed reactor meshes can be generated from generic axisymmetric `[z, radius]`
 profiles, including flat, conical, and rounded bottoms. Rounded bottoms can be

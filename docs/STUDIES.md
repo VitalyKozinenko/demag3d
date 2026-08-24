@@ -185,15 +185,20 @@ cancellation discussion in [NUMERICS.md](NUMERICS.md#ddf-cancellation-sensitivit
 ## Field-integration policy for scientific studies
 
 `TriangleQuadratureSolver` output is not automatically field-converged for a
-volume study. A scientifically reported volume statistic must use either:
+volume study. A scientifically reported volume statistic must use one of:
 
-1. `AdaptiveTriangleQuadratureSolver` or an independently exact reference at
+1. `AnalyticTriangleSolver`, for uniform magnetization on the supplied planar
+   triangle mesh, after separately converging that mesh geometry;
+2. `AdaptiveTriangleQuadratureSolver` or an independently exact reference at
    the study observation points; or
-2. `TriangleQuadratureSolver` after demonstrating agreement with a reference
+3. `TriangleQuadratureSolver` after demonstrating agreement with a reference
    method on the exact same point set, to tolerances relevant to every
    reported statistic.
 
-The generic evaluator continues to accept either solver. Fixed quadrature is
+For uniform-M geometry sweeps, the analytical solver is preferred because it
+removes numerical integration error for every constant-charge planar face. It
+does not make a finite polygonal mesh exact for its intended smooth target.
+The generic evaluator continues to accept all solvers. Fixed quadrature is
 useful for diagnostics and validated regimes, but finite output and positive
 target clearance are not accuracy certificates. Fixed-versus-reference
 comparisons must not silently use different observation points.
@@ -205,9 +210,9 @@ A reactor comparison must distinguish:
 1. **Volume-sampling convergence:** refine z and q panels/orders while keeping
    the target geometry and field method fixed. Check moments and empirical
    distributions separately.
-2. **Field-integration convergence:** compare fixed, adaptive, or exact
-   surface integration on the same observation points. Refining the volume
-   rule alone does not improve the field at any point.
+2. **Field-integration convergence:** compare fixed, adaptive, analytical, or
+   independently exact surface integration on the same observation points.
+   Refining the volume rule alone does not improve the field at any point.
 3. **Target-geometry convergence:** refine `n_azimuth` and curved meridional
    geometry such as `n_bottom`, while controlling volume sampling
    independently.

@@ -305,3 +305,197 @@ relative error in \(H_\mathrm{demag}\).
 
 The centroid solver remains available as an independent comparison and
 reference implementation.
+
+## Analytical constant-triangle surface integration
+
+`AnalyticTriangleSolver` evaluates the surface-charge field of every supplied
+planar triangle analytically when its charge is constant. For uniform
+magnetization this holds exactly on each face because
+
+\[
+\sigma_j=\mathbf M\mathbin{\cdot}\mathbf n_j.
+\]
+
+The low-level `analytic_triangle_field_integral(triangle, points)` function
+returns
+
+\[
+\mathbf I_T(\mathbf x)=\int_T
+\frac{\mathbf x-\mathbf r'}{|\mathbf x-\mathbf r'|^3}\,dS',
+\]
+
+and the solver forms
+
+\[
+\mathbf H_\mathrm{demag}(\mathbf x)=\frac{1}{4\pi}
+\sum_T(\mathbf M\mathbin{\cdot}\mathbf n_T)\mathbf I_T(\mathbf x).
+\]
+
+The geometric integral \(\mathbf I_T\) is invariant under reversal of the
+triangle's vertex winding. The physical surface-charge contribution is not
+orientation-independent: reversing the winding reverses \(\mathbf n_T\) and
+therefore \(\sigma_m=\mathbf M\mathbin{\cdot}\mathbf n_T\). Physical meshes
+must use the intended outward normals.
+
+This is analytical integration of the constant-charge, piecewise-planar mesh
+model. It is not smooth-boundary exactness and remains subject to
+floating-point error.
+
+### Derivation and orientation signs
+
+Let the triangle have consistently ordered vertices
+\(\mathbf v_0,\mathbf v_1,\mathbf v_2\), unit normal \(\mathbf n\), and let
+
+\[
+h=\mathbf n\mathbin{\cdot}(\mathbf x-\mathbf v_0),\qquad
+\mathbf p=\mathbf x-h\mathbf n
+\]
+
+be the signed plane height and projection of the observation point. Splitting
+the kernel into normal and in-plane parts gives
+
+\[
+\mathbf I_T=
+\mathbf n h\int_T\frac{dS'}{|\mathbf x-\mathbf r'|^3}
++\int_T\frac{\mathbf p-\mathbf r'}{|\mathbf x-\mathbf r'|^3}\,dS'.
+\]
+
+The signed-solid-angle convention retained from the independently validated
+S4 cylinder reference uses vectors from the observation point to the
+vertices,
+
+\[
+\mathbf a=\mathbf v_0-\mathbf x,\quad
+\mathbf b=\mathbf v_1-\mathbf x,\quad
+\mathbf c=\mathbf v_2-\mathbf x,
+\]
+
+and
+
+\[
+\Omega_T=2\operatorname{atan2}\!\left(
+\mathbf a\mathbin{\cdot}(\mathbf b\mathbin{\times}\mathbf c),
+|\mathbf a||\mathbf b||\mathbf c|
++(\mathbf a\mathbin{\cdot}\mathbf b)|\mathbf c|
++(\mathbf b\mathbin{\cdot}\mathbf c)|\mathbf a|
++(\mathbf c\mathbin{\cdot}\mathbf a)|\mathbf b|
+\right).
+\]
+
+For a positively wound triangle in the xy plane, this convention gives
+\(\Omega_T<0\) above the triangle and \(\Omega_T>0\) below it. Comparing the
+oriented solid-angle surface element with the normal kernel gives
+
+\[
+\mathbf n\mathbin{\cdot}\mathbf I_T=-\Omega_T.
+\]
+
+Thus the normal contribution is \(-\Omega_T\mathbf n\), not
+\(+\Omega_T\mathbf n\).
+
+For the tangential part, set \(f(\mathbf r')=1/|\mathbf x-\mathbf r'|\).
+Differentiation with respect to the source coordinate gives
+
+\[
+\nabla'_S f=
+\frac{\mathbf p-\mathbf r'}{|\mathbf x-\mathbf r'|^3}.
+\]
+
+The planar divergence theorem reduces the area integral to
+
+\[
+\int_T\nabla'_S f\,dS'=\oint_{\partial T}f\,\boldsymbol\nu\,ds.
+\]
+
+For an edge traversed in the vertex winding direction, let
+\(\mathbf t=(\mathbf b-\mathbf a)/L\). The triangle interior lies toward
+\(\mathbf n\mathbin{\times}\mathbf t\), so the outward in-plane co-normal is
+
+\[
+\boldsymbol\nu=\mathbf t\mathbin{\times}\mathbf n.
+\]
+
+The complete decomposition is therefore
+
+\[
+\boxed{\mathbf I_T=-\Omega_T\mathbf n+
+\sum_{e\in\partial T}(\mathbf t_e\mathbin{\times}\mathbf n)J_e}.
+\]
+
+The normal sign and co-normal direction are tested against strict adaptive
+integration on both sides of a triangle and at locations with large nonzero
+tangential contributions.
+
+### Stable finite-edge integral
+
+For an edge from \(\mathbf a\) to \(\mathbf b\), define
+
+\[
+L=|\mathbf b-\mathbf a|,\quad
+\alpha=\mathbf t\mathbin{\cdot}(\mathbf x-\mathbf a),\quad
+d=|\mathbf x-\mathbf a-\alpha\mathbf t|.
+\]
+
+Parameterization by \(0\leq s\leq L\) gives
+
+\[
+J_e=\int_0^L\frac{ds}{\sqrt{(s-\alpha)^2+d^2}}.
+\]
+
+For \(0\leq\alpha\leq L\), the implementation uses
+
+\[
+J_e=\operatorname{asinh}(\alpha/d)
++\operatorname{asinh}((L-\alpha)/d).
+\]
+
+The ratios are evaluated without overflowing before `asinh`. When the
+projection lies outside the segment, let \(u\) be its non-negative distance
+from the nearer endpoint and define
+
+\[
+r_0=\sqrt{u^2+d^2},\qquad r_1=\sqrt{(u+L)^2+d^2}.
+\]
+
+Then
+
+\[
+J_e=\log1p\!\left(\frac{L+(r_1-r_0)}{u+r_0}\right),
+\qquad r_1-r_0=\frac{L(2u+L)}{r_0+r_1}.
+\]
+
+All lengths in this expression are scaled before sums are formed. This avoids
+the small denominator in
+\(\log((r_a+r_b+L)/(r_a+r_b-L))\), avoids subtracting nearly equal endpoint
+distances, and handles exactly collinear points outside the finite edge. No
+minimum distance or kernel regularization is imposed.
+
+The two longitudinal endpoint coordinates are formed independently, and the
+perpendicular distance uses the nearer endpoint. Relative accuracy still
+inevitably degrades when a local point-to-edge or point-to-vertex clearance
+approaches floating-point coordinate resolution; this is not a macroscopic
+exclusion distance.
+
+### Singularities, memory, and remaining errors
+
+Raw evaluation exactly on a source face, edge, or vertex raises `ValueError`.
+Affine surface points numerically indistinguishable from the plane within the
+roundoff of the required dot and cross products are treated the same way.
+Coplanar points strictly outside the triangle remain finite and supported.
+Degenerate triangles, non-finite points, non-finite magnetization, and
+non-finite derived kernels also fail explicitly. Faces with exactly zero
+surface charge are skipped, so axial cylinder side walls do not trigger
+unnecessary analytical evaluation.
+
+The solver vectorizes over charged faces and bounded batches of observation
+points. Its configurable `chunk_size` defaults to 32, limiting temporary
+storage to order `chunk_size * n_charged_faces`; it does not allocate arrays
+for every requested point and face at once.
+
+`AnalyticTriangleSolver` removes **triangle-integration error** for the
+constant-charge planar triangles. It does not remove finite azimuthal
+resolution, finite spherical-profile resolution, faceting, or any other
+difference between the smooth target boundary and the supplied mesh. Future
+geometry studies must retain target-geometry convergence tests, even though a
+separate adaptive surface-quadrature convergence axis is unnecessary when
+this analytical solver is applicable and validated.

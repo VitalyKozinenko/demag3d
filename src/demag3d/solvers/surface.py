@@ -25,6 +25,269 @@ _NONFINITE_QUADRATURE_KERNEL_MESSAGE = (
     "may be outside the safe floating-point range"
 )
 
+_NONFINITE_ANALYTIC_KERNEL_MESSAGE = (
+    "non-finite analytical triangle integral or field; the geometry may be "
+    "outside the safe floating-point range"
+)
+
+_ON_TRIANGLE_MESSAGE = (
+    "an observation point lies exactly on a source triangle; the raw "
+    "surface field is singular and unsupported"
+)
+
+
+def _validated_observation_points(
+    points: ArrayLike,
+) -> tuple[NDArray[np.float64], bool]:
+    """Return finite observation points as a two-dimensional array."""
+
+    point_array = np.asarray(points, dtype=float)
+    single_point = point_array.ndim == 1
+    if single_point:
+        if point_array.shape != (3,):
+            raise ValueError("points must have shape (3,) or (n_points, 3)")
+        calculation_points = point_array[None, :]
+    elif point_array.ndim == 2 and point_array.shape[1] == 3:
+        calculation_points = point_array
+    else:
+        raise ValueError("points must have shape (3,) or (n_points, 3)")
+    if not np.all(np.isfinite(calculation_points)):
+        raise ValueError("points must contain only finite values")
+    return calculation_points, single_point
+
+
+def _asinh_nonnegative_ratio(
+    numerator: NDArray[np.float64], denominator: NDArray[np.float64]
+) -> NDArray[np.float64]:
+    """Evaluate ``asinh(numerator / denominator)`` without ratio overflow."""
+
+    with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
+        ratio = numerator / denominator
+        result = np.arcsinh(ratio)
+    overflowed = np.isinf(ratio) & np.isfinite(numerator) & (numerator > 0.0)
+    if np.any(overflowed):
+        result = np.array(result, copy=True)
+        result[overflowed] = (
+            np.log(numerator[overflowed])
+            - np.log(denominator[overflowed])
+            + np.log(2.0)
+        )
+    return result
+
+
+def _edge_line_integral(
+    start_coordinate: NDArray[np.float64],
+    end_coordinate: NDArray[np.float64],
+    perpendicular_distance: NDArray[np.float64],
+    edge_length: NDArray[np.float64],
+) -> NDArray[np.float64]:
+    """Return the analytical integral of ``1/rho`` over finite edges.
+
+    ``start_coordinate`` is measured from the first endpoint along the
+    oriented edge, while ``end_coordinate`` is measured from the second
+    endpoint back along the edge.  Both are non-negative for an interior
+    projection.  Computing them independently avoids subtracting a projection
+    near one endpoint from the full edge length.  Exterior projections use
+    ``log1p`` and a scaled rationalized endpoint-distance difference, avoiding
+    cancellation for points collinear with an edge extension and for distant
+    points.
+    """
+
+    lengths = np.broadcast_to(edge_length, start_coordinate.shape)
+    result = np.empty_like(start_coordinate)
+    interior = (start_coordinate >= 0.0) & (end_coordinate >= 0.0)
+    if np.any(interior):
+        distance = perpendicular_distance[interior]
+        if np.any(distance == 0.0):
+            raise ValueError(_ON_TRIANGLE_MESSAGE)
+        result[interior] = _asinh_nonnegative_ratio(
+            start_coordinate[interior], distance
+        ) + _asinh_nonnegative_ratio(end_coordinate[interior], distance)
+
+    exterior = ~interior
+    if np.any(exterior):
+        from_start = start_coordinate[exterior]
+        from_end = end_coordinate[exterior]
+        length = lengths[exterior]
+        distance = perpendicular_distance[exterior]
+        offset = np.where(from_start < 0.0, -from_start, -from_end)
+
+        # Scale every length before forming sums.  If r0 and r1 are the
+        # endpoint distances, (r1-r0)/L=(2u+L)/(r0+r1).  This rationalized
+        # form retains the small difference without subtracting r1-r0.
+        scale = np.maximum.reduce((offset, length, distance))
+        u = offset / scale
+        ell = length / scale
+        delta = distance / scale
+        r0 = np.hypot(u, delta)
+        r1 = np.hypot(u + ell, delta)
+        distance_difference_over_length = (2.0 * u + ell) / (r0 + r1)
+        relative_increment = (
+            ell / (u + r0) * (1.0 + distance_difference_over_length)
+        )
+        result[exterior] = np.log1p(relative_increment)
+
+    return result
+
+
+def _analytic_triangle_integrals(
+    triangles: NDArray[np.float64],
+    normals: NDArray[np.float64],
+    points: NDArray[np.float64],
+) -> NDArray[np.float64]:
+    """Vectorized constant-triangle kernel integrals.
+
+    The returned shape is ``(n_points, n_triangles, 3)``.  Triangles and
+    normals are assumed to have already passed geometry validation.
+    """
+
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+        edge01 = triangles[:, 1] - triangles[:, 0]
+        edge02 = triangles[:, 2] - triangles[:, 0]
+        area_vectors = np.cross(edge01, edge02)
+        relative0 = triangles[None, :, 0, :] - points[:, None, :]
+        relative1 = triangles[None, :, 1, :] - points[:, None, :]
+        relative2 = triangles[None, :, 2, :] - points[:, None, :]
+        radius0 = np.linalg.norm(relative0, axis=2)
+        radius1 = np.linalg.norm(relative1, axis=2)
+        radius2 = np.linalg.norm(relative2, axis=2)
+        numerator = np.einsum("pfi,fi->pf", relative0, area_vectors)
+        denominator = (
+            radius0 * radius1 * radius2
+            + np.einsum("pfi,pfi->pf", relative0, relative1) * radius2
+            + np.einsum("pfi,pfi->pf", relative1, relative2) * radius0
+            + np.einsum("pfi,pfi->pf", relative2, relative0) * radius1
+        )
+        signed_solid_angle = 2.0 * np.arctan2(numerator, denominator)
+
+        point_from_v0 = points[:, None, :] - triangles[None, :, 0, :]
+        plane_height = np.einsum("pfi,fi->pf", point_from_v0, normals)
+        side01 = np.einsum(
+            "pfi,fi->pf", np.cross(edge01[None, :, :], point_from_v0), normals
+        )
+        edge12 = triangles[:, 2] - triangles[:, 1]
+        point_from_v1 = points[:, None, :] - triangles[None, :, 1, :]
+        side12 = np.einsum(
+            "pfi,fi->pf", np.cross(edge12[None, :, :], point_from_v1), normals
+        )
+        edge20 = triangles[:, 0] - triangles[:, 2]
+        point_from_v2 = points[:, None, :] - triangles[None, :, 2, :]
+        side20 = np.einsum(
+            "pfi,fi->pf", np.cross(edge20[None, :, :], point_from_v2), normals
+        )
+
+    # A midpoint or other affine combination of floating-point vertices can
+    # acquire a few ulps of cross/dot roundoff even when it is exactly a
+    # caller-supplied surface point.  These bounds scale only with the
+    # operations' own floating-point roundoff; they are not a physical
+    # distance regularization.
+    roundoff = 8.0 * np.finfo(float).eps
+    plane_tolerance = roundoff * np.linalg.norm(point_from_v0, axis=2)
+    side01_tolerance = (
+        roundoff
+        * np.linalg.norm(edge01, axis=1)[None, :]
+        * np.linalg.norm(point_from_v0, axis=2)
+    )
+    side12_tolerance = (
+        roundoff
+        * np.linalg.norm(edge12, axis=1)[None, :]
+        * np.linalg.norm(point_from_v1, axis=2)
+    )
+    side20_tolerance = (
+        roundoff
+        * np.linalg.norm(edge20, axis=1)[None, :]
+        * np.linalg.norm(point_from_v2, axis=2)
+    )
+    on_triangle = (
+        (np.abs(plane_height) <= plane_tolerance)
+        & (side01 >= -side01_tolerance)
+        & (side12 >= -side12_tolerance)
+        & (side20 >= -side20_tolerance)
+    )
+    if np.any(on_triangle):
+        raise ValueError(_ON_TRIANGLE_MESSAGE)
+
+    integrals = -signed_solid_angle[:, :, None] * normals[None, :, :]
+    for start, end in ((0, 1), (1, 2), (2, 0)):
+        with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+            edge = triangles[:, end] - triangles[:, start]
+            length = np.linalg.norm(edge, axis=1)
+            tangent = edge / length[:, None]
+            outward_conormal = np.cross(tangent, normals)
+            start_displacement = (
+                points[:, None, :] - triangles[None, :, start, :]
+            )
+            end_displacement = points[:, None, :] - triangles[None, :, end, :]
+            start_coordinate = np.einsum(
+                "pfi,fi->pf", start_displacement, tangent
+            )
+            end_coordinate = np.einsum(
+                "pfi,fi->pf", -end_displacement, tangent
+            )
+            use_start = np.abs(start_coordinate) <= np.abs(end_coordinate)
+            local_displacement = np.where(
+                use_start[:, :, None], start_displacement, end_displacement
+            )
+            perpendicular_distance = np.linalg.norm(
+                np.cross(local_displacement, tangent[None, :, :]), axis=2
+            )
+            line_integral = _edge_line_integral(
+                start_coordinate,
+                end_coordinate,
+                perpendicular_distance,
+                length,
+            )
+            integrals += line_integral[:, :, None] * outward_conormal[None, :, :]
+
+    finite_intermediates = (
+        np.all(np.isfinite(area_vectors))
+        and np.all(np.isfinite(radius0))
+        and np.all(np.isfinite(radius1))
+        and np.all(np.isfinite(radius2))
+        and np.all(np.isfinite(numerator))
+        and np.all(np.isfinite(denominator))
+        and np.all(np.isfinite(signed_solid_angle))
+        and np.all(np.isfinite(integrals))
+    )
+    if not finite_intermediates:
+        raise FloatingPointError(_NONFINITE_ANALYTIC_KERNEL_MESSAGE)
+    return integrals
+
+
+def analytic_triangle_field_integral(
+    triangle: ArrayLike, points: ArrayLike
+) -> NDArray[np.float64]:
+    """Return ``integral_T (x-r') / |x-r'|^3 dS'`` analytically.
+
+    ``triangle`` has shape ``(3, 3)`` and its winding defines the unit normal.
+    ``points`` may have shape ``(3,)`` or ``(n_points, 3)``.  The result has
+    the matching ``(3,)`` or ``(n_points, 3)`` shape.  This is an analytical
+    constant-planar-triangle integral, not an exact smooth-geometry solver.
+    Points exactly on the triangle, including its edges and vertices, are
+    singular and raise ``ValueError``; coplanar exterior points are supported.
+    """
+
+    vertices = np.asarray(triangle, dtype=float)
+    if vertices.shape != (3, 3):
+        raise ValueError("triangle must have shape (3, 3)")
+    if not np.all(np.isfinite(vertices)):
+        raise ValueError("triangle must contain only finite values")
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+        area_vector = np.cross(vertices[1] - vertices[0], vertices[2] - vertices[0])
+        doubled_area = np.linalg.norm(area_vector)
+        normal = area_vector / doubled_area
+    if doubled_area == 0.0:
+        raise ValueError("triangle must be nondegenerate")
+    if not np.isfinite(doubled_area) or not np.all(np.isfinite(normal)):
+        raise ValueError(
+            "finite triangle coordinates produced non-finite or unsafe geometry"
+        )
+    calculation_points, single_point = _validated_observation_points(points)
+    result = _analytic_triangle_integrals(
+        vertices[None, :, :], normal[None, :], calculation_points
+    )[:, 0, :]
+    return result[0] if single_point else result
+
 
 class AdaptiveConvergenceError(RuntimeError):
     """Raised when adaptive quadrature exhausts ``max_depth`` unconverged."""
@@ -289,6 +552,94 @@ class TriangleQuadratureSolver:
                 raise FloatingPointError(_NONFINITE_QUADRATURE_KERNEL_MESSAGE)
             fields[index] = field
 
+        return fields[0] if single_point else fields
+
+    def demag_field(
+        self, points: ArrayLike, magnetization: ArrayLike
+    ) -> NDArray[np.float64]:
+        """Alias for :meth:`demagnetizing_field`."""
+
+        return self.demagnetizing_field(points, magnetization)
+
+
+@dataclass(frozen=True)
+class AnalyticTriangleSolver:
+    """Analytical constant-triangle surface-charge solver.
+
+    Each planar face has the exactly constant charge ``M dot n`` and is
+    integrated in closed form using its signed solid angle and three edge
+    line integrals.  This removes numerical quadrature error for the supplied
+    piecewise-planar mesh, but it does not remove finite-mesh geometry error.
+    Results remain subject to floating-point error.  Exact source-surface
+    observations are unsupported.
+
+    ``chunk_size`` bounds temporary storage proportional to
+    ``chunk_size * n_charged_faces``; it does not change the result.
+    """
+
+    mesh: TriangleMesh
+    chunk_size: int = 32
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.mesh, TriangleMesh):
+            raise TypeError("mesh must be a TriangleMesh")
+        if len(self.mesh.faces) == 0:
+            raise ValueError("mesh must contain at least one triangular face")
+        if isinstance(self.chunk_size, (bool, np.bool_)) or not isinstance(
+            self.chunk_size, (int, np.integer)
+        ):
+            raise ValueError("chunk_size must be a positive integer")
+        if self.chunk_size <= 0:
+            raise ValueError("chunk_size must be a positive integer")
+        with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+            triangles = np.array(
+                self.mesh.vertices[self.mesh.faces], dtype=float, copy=True
+            )
+            normals = np.array(self.mesh.face_normals, dtype=float, copy=True)
+        if not (
+            np.all(np.isfinite(triangles)) and np.all(np.isfinite(normals))
+        ):
+            raise FloatingPointError(_NONFINITE_ANALYTIC_KERNEL_MESSAGE)
+        triangles.setflags(write=False)
+        normals.setflags(write=False)
+        object.__setattr__(self, "chunk_size", int(self.chunk_size))
+        object.__setattr__(self, "_triangles", triangles)
+        object.__setattr__(self, "_normals", normals)
+
+    def demagnetizing_field(
+        self, points: ArrayLike, magnetization: ArrayLike
+    ) -> NDArray[np.float64]:
+        """Return analytical constant-triangle ``H_demag`` in A/m."""
+
+        calculation_points, single_point = _validated_observation_points(points)
+        magnetization_array = np.asarray(magnetization, dtype=float)
+        if magnetization_array.shape != (3,):
+            raise ValueError("magnetization must have shape (3,)")
+        if not np.all(np.isfinite(magnetization_array)):
+            raise ValueError("magnetization must contain only finite values")
+        with np.errstate(over="ignore", invalid="ignore"):
+            surface_charges = self._normals @ magnetization_array
+        if not np.all(np.isfinite(surface_charges)):
+            raise FloatingPointError(_NONFINITE_ANALYTIC_KERNEL_MESSAGE)
+
+        charged = surface_charges != 0.0
+        fields = np.zeros_like(calculation_points)
+        if not np.any(charged):
+            return fields[0] if single_point else fields
+        triangles = self._triangles[charged]
+        normals = self._normals[charged]
+        charges = surface_charges[charged]
+        for start in range(0, len(calculation_points), self.chunk_size):
+            stop = min(start + self.chunk_size, len(calculation_points))
+            integrals = _analytic_triangle_integrals(
+                triangles, normals, calculation_points[start:stop]
+            )
+            with np.errstate(over="ignore", invalid="ignore"):
+                fields[start:stop] = np.einsum(
+                    "f,pfi->pi", charges, integrals
+                ) / (4.0 * np.pi)
+        if not np.all(np.isfinite(fields)):
+            raise FloatingPointError(_NONFINITE_ANALYTIC_KERNEL_MESSAGE)
         return fields[0] if single_point else fields
 
     def demag_field(
