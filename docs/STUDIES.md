@@ -387,6 +387,185 @@ These settings calibrate numerical sampling only and imply no physical
 ordering of reactor shapes. They apply only over the calibrated domain:
 cones with `0 <= h/R <= 1.5` and spherical caps with `0 < h/R <= 1.0`.
 
+## Coarse physical reactor-geometry sweep
+
+S6-E-C1 freezes the preceding numerical calibrations and performs the first
+physical bottom-geometry sweep with `AnalyticTriangleSolver`. Every geometry
+uses `n_azimuth=96`, spherical caps use `n_bottom=16`, and the volume rule is
+`z_panels=64`, `z_order=2`, `radial_panels=24`, and `radial_order=2` (6,144
+points). No resolution or solver controls are tuned during this sweep.
+
+At `R=1`, cones are sampled at `h/R=0.1, 0.2, ..., 1.5` and spherical caps at
+`h/R=0.1, 0.2, ..., 1.0`, with a separately constructed flat baseline. The
+same grids are evaluated both at fixed tip-to-top envelope `T=2` and at fixed
+intended smooth volume `V=2*pi`. Those normalizations generally produce
+different total heights and volumes, so cross-normalization results are not
+treated as comparisons of otherwise identical geometries. Intended smooth
+volume remains distinct from the finite target-profile volume.
+
+The primary dimensionless quantity is `x_parallel=1/3-N_parallel`. Its signed
+volume mean measures bulk DDF, while `rms` and `mean_abs` measure local DDF
+magnitude. The `std` and `p95-p05` statistics separately describe distribution
+width or inhomogeneity. They are not combined into a single score. Reported
+extrema are discrete **coarse-grid extrema**, and sign changes or cone/cap
+crossings are only coarse brackets. None is a continuous optimum; targeted
+refinement and scientific review belong to S6-E-C2.
+
+## Targeted physical reactor refinement
+
+S6-E-C2 retains the S6-E-C1 production protocol without retuning:
+`AnalyticTriangleSolver`, `n_azimuth=96`, spherical-cap `n_bottom=16`, and
+`64x2` axial by `24x2` radial volume sampling (6,144 points). It evaluates
+only the signed-mean and median crossing neighborhoods, metric-specific
+turning neighborhoods, the equal-volume cap/cone mean-ordering change, and
+the two deep-cone `h/R=1.5` diagnostics selected from the coarse study. The
+targeted run used 48 unique production cone cases and 21 unique production
+cap cases. Two reference-mesh and two optional radial-sampling deep-cone
+calculations brought the cone calculation count to 52. On the study machine,
+the final targeted run took approximately 442 seconds, much less than the
+broad numerical convergence studies.
+
+For the fixed-envelope cone, the signed mean changes sign on the robust
+`0.32-0.33` bracket. Its scientifically defensible location is approximately
+`h/R ~ 0.33`; a production linear interpolation and the corresponding
+mesh-refined interpolation differ at the few-thousandths level, so neither is
+a precise physical root. The median crosses near `h/R ~ 0.5`, but the endpoint
+median values are below the calibrated quantile scale. Its refined location is
+therefore **numerically marginal** and is not frozen as a physical root.
+
+The refined metric minima are broad regions rather than precise optima:
+
+| Normalization and bottom | Metric | Scientifically supported region in `h/R` |
+| --- | --- | ---: |
+| fixed envelope, cone | `rms` | about `0.62-0.66` |
+| fixed envelope, cone | `mean_abs` | about `0.68-0.72` |
+| fixed envelope, cone | `std` | about `0.68-0.72` |
+| fixed envelope, cone | `p95-p05` | about `0.74-0.78` |
+| fixed envelope, spherical cap | mean | roughly `0.5-0.6` |
+| fixed envelope, spherical cap | `mean_abs` | about `0.68-0.72` |
+| fixed envelope, spherical cap | `rms` | about `0.78-0.82` |
+| fixed envelope, spherical cap | `std` | broadly `0.8-0.85` |
+| equal volume, cone | `rms` | about `0.58-0.64` |
+| equal volume, cone | `mean_abs` | about `0.56-0.60` |
+| equal volume, cone | `std` | about `0.80-0.84` |
+| equal volume, cone | `p95-p05` | broad trough about `0.87-0.88` |
+| equal volume, spherical cap | `rms` | about `0.62-0.66` |
+| equal volume, spherical cap | `mean_abs` | about `0.58-0.62` |
+| equal volume, spherical cap | `std` | broad high-depth region about `0.9-1.0` |
+
+Discrete sampled minima and three-point quadratic vertices remain useful
+calculation diagnostics in the detailed example output, where the vertices
+are explicitly labelled interpolation guides. Their extra decimal places do
+not carry physical significance.
+
+The equal-volume difference `mean_cap-mean_cone` reverses sign securely
+somewhere in `0.9 < h/R < 1.0`. Production refinement suggests a crossing near
+`h/R ~ 0.97`, but that value is only an interpolation guide. The narrower
+`0.96-0.98` production bracket is stable to the tested volume-sampling change,
+but has not been established as fully mesh-error-robust because it differences
+two separately discretized geometries. The fixed-envelope `mean_abs` shape
+comparison remains only a **numerically marginal ordering reversal somewhere
+in the coarse 0.2-0.3 interval; precise location not established.**
+
+No scalar winner score is used. Signed bulk DDF, local magnitude, standard
+deviation, and percentile width attain broad minima at different `h/R` values
+and remain separate physical criteria. Fixed- and equal-volume cap `p95-p05`
+continue decreasing through the allowed endpoint `h/R=1`. Their minima there
+are **boundary-limited**, not interior optima: major spherical caps with
+`h/R>1` are outside the validated geometry family.
+
+At every sampled matched `h/R` in the common domain, spherical caps have lower
+`std` and lower `p95-p05` than cones under both normalization conventions.
+This supports the specific statement that caps have a narrower `x_parallel`
+distribution. It does not establish an overall reactor preference without an
+experimental objective.
+
+Deep-cone pointwise extrema were investigated separately from representative
+bulk-field metrics. At fixed envelope `h/R=1.5`, the production maximum is
+`x_parallel=0.904675` at `(r,z)=(0.000413,0.006604)`, with normalized
+coordinates `r/R=0.000413`, `zeta=0.003302`, and `sqrt(q)=0.093836`. It lies
+near the cone side at the tip, has target-boundary clearance
+`3.319e-3 R`, and carries only `6.310e-9` of the normalized quadrature weight.
+The production weighted fractions above `0.2`, `0.3`, and `0.5` are
+respectively `4.403e-2`, `1.157e-2`, and `3.269e-4`; the fraction below `-0.2`
+is `1.230e-1`.
+
+The equal-volume deep-cone maximum is similarly localized near the cone-side
+tip: `x_parallel=0.879741` at `(r,z)=(0.000620,0.009906)`, with clearance
+`4.979e-3 R` and normalized point weight `1.065e-8`. Its production weighted
+fractions above `0.2`, `0.3`, and `0.5` are `4.644e-2`, `1.176e-2`, and
+`3.240e-4`; the fraction below `-0.2` is `9.277e-3`.
+
+Repeating both deep cones with the frozen reference mesh `n_azimuth=256` keeps
+every requested bulk statistic within its existing calibrated tolerance. On
+the production mesh, changing only radial panels from 24 to 64 likewise keeps
+moments, percentiles, and spread within the established sampling tolerances.
+These checks establish stable bulk observables and finite-threshold weighted
+tail fractions, but radial sampling does not test approach to the axial apex.
+
+The independent axial diagnostic retained `n_azimuth=96`, 24-by-2 radial
+sampling, and two-point axial Gauss rules while increasing `z_panels`. For the
+fixed deep cone, the maximum increased from approximately `0.9047` to `0.9569`
+and `0.9938` at respectively 64, 96, and 128 axial panels. For the equal-volume
+deep cone it increased from approximately `0.8797` to `0.9320` and `0.9690`.
+As the closest observation approached the mathematical sharp apex, its
+quadrature weight collapsed while the bulk moments, percentile widths, and
+finite-threshold weighted tail fractions remained stable.
+
+The pointwise maximum near an ideal sharp cone apex is therefore
+**boundary/corner sensitive**, not a converged bulk observable. A real reactor
+has finite tip rounding, so its extreme near-tip field depends on the tip
+radius and local shape. The ideal sharp-cone maximum must not be treated as
+directly measurable without specifying that engineering scale. This local
+sensitivity does not invalidate `mean`, `std`, `rms`, `mean_abs`, percentiles,
+or finite-threshold weighted tail fractions.
+
+### Long-cylinder sign-convention check
+
+For a pure cylinder with axial magnetization, `x_parallel=1/3-N_parallel`
+must approach `1/3` as `L/R` tends to infinity. Independent center-field
+checks gave:
+
+| `L/R` | Numerical center `x_parallel` | Analytical center `x_parallel` | Volume-weighted mean |
+| ---: | ---: | ---: | ---: |
+| 2 | 0.04056634 | 0.04044011 | 0.02191 |
+| 5 | 0.26185573 | 0.26181002 | 0.18327 |
+| 10 | 0.31392747 | 0.31391401 | 0.25348 |
+| 20 | 0.32837404 | 0.32837052 | 0.29219 |
+
+Center agreement improves with aspect ratio, and the volume-weighted mean
+approaches `1/3` from below. This is a physics and sign-convention validation,
+not a new reactor-optimization study.
+
+### Frozen physical interpretation
+
+The S6-E-C conclusions are:
+
+1. Fixed-envelope cone mean `x_parallel` changes sign with increasing depth;
+   the crossing lies in `0.32-0.33`, approximately `0.33`.
+2. Fixed cones have broad interior minima in bulk magnitude and inhomogeneity
+   before becoming substantially broader at large depth.
+3. Spherical caps have narrower `x_parallel` distributions than cones at every
+   sampled matched depth under both normalization conventions.
+4. Equal-volume cone mean remains positive and increases with depth throughout
+   the tested domain.
+5. Equal-volume cap/cone signed-mean ordering reverses securely somewhere in
+   `0.9-1.0`; a location near `0.97` is only an interpolation guide.
+6. Different physical metrics attain broad minima at different depths, so no
+   unique geometry optimum exists without an experimental objective.
+7. Deep ideal sharp cones contain stable finite-volume tails together with an
+   apex-sensitive pointwise extreme.
+8. Cap width minima at `h/R=1` are boundary-limited.
+
+### Guidance for S6-F figures
+
+Future trend figures should emphasize broad regions and robust brackets rather
+than fitted point optima. Field-map color scales should not be set by ideal-cone
+minima or maxima because apex-sensitive extrema can dominate the scale. Use
+robust percentile-based or other explicitly shared bulk-oriented limits where
+appropriate, and show deep-cone tail behavior separately from bulk
+distributions when that distinction is informative.
+
 ## Comparable axisymmetric reactor families
 
 Reactor-bottom comparisons support two distinct physical normalizations. Both
