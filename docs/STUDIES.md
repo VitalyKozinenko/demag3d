@@ -214,6 +214,77 @@ A reactor comparison must distinguish:
 
 None of these establishes either of the others.
 
+## Comparable axisymmetric reactor families
+
+Reactor-bottom comparisons support two distinct physical normalizations. Both
+hold the reactor radius \(R\) and bottom reference coordinate `z0` common, but
+they answer different questions.
+
+### Fixed envelope
+
+`fixed_envelope_reactor_geometry` holds the total bottom-tip-to-top height
+\(T\) fixed. For a flat reactor the cylinder height is \(T\). For a cone or
+spherical cap of bottom depth \(h\), the cylinder height is \(T-h\). The
+intended smooth liquid volume is allowed to vary with bottom kind and depth.
+A cone may have \(h>R\) when it still fits within the requested total height;
+the spherical-cap family remains restricted to \(0<h\leq R\). Requested
+depths are never clipped.
+
+### Equal volume
+
+`equal_volume_reactor_geometry` holds the intended smooth liquid volume \(V\)
+fixed and allows total height to vary. Cylinder height is calculated from the
+analytical smooth bottom volume:
+
+\[
+H_\mathrm{flat}=\frac{V}{\pi R^2},
+\qquad
+H_\mathrm{cone}=\frac{V}{\pi R^2}-\frac{h}{3},
+\]
+
+and
+
+\[
+H_\mathrm{spherical\ cap}
+=\frac{V}{\pi R^2}-\frac{h(3R^2+h^2)}{6R^2}.
+\]
+
+A zero cylinder height is a valid boundary case and leaves the bottom body
+closed by its physical flat top. A depth requiring negative cylinder height
+is infeasible and is rejected rather than reduced.
+
+Feasibility comparisons permit only a strict few-ulp band around the smooth
+bottom volume. Numerical remainders just below zero inside that band are
+canonicalized to zero. Likewise, if a positive remainder inside the band
+would produce a cylinder height for which the floating-point top coordinate
+is indistinguishable from the bottom join, the returned representable geometry
+uses zero cylinder height. In these boundary cases `comparison_target` and
+`fixed_target_volume` retain the user's requested normalization volume, while
+`smooth_volume` describes the canonical representable geometry; they can
+differ by only that documented ulp-scale amount. Materially infeasible volumes
+remain errors, and ordinary positive heights always produce a distinct
+cylinder segment.
+
+**Equal-volume normalization always uses the analytical smooth geometry.** It
+is intentionally independent of `n_bottom`, `n_azimuth`, volume-study
+sampling, and surface-field integration. Consequently, changing a numerical
+resolution cannot change the cylinder height, total height, smooth volume, or
+smooth area of the physical comparison case.
+
+The three relevant volume quantities remain separate:
+
+1. `smooth_volume` is the analytical intended liquid volume used for physical
+   normalization;
+2. `target_profile_volume` is the exact volume of the finite-`n_bottom`
+   piecewise-linear target profile;
+3. `AxisymmetricVolumeQuadrature.volume` is the numerical study-rule volume
+   and converges independently to the target-profile volume.
+
+Finite-`n_azimuth` mesh volume is a fourth geometrical approximation and is
+not used to compensate the reactor height. This separation prevents mesh,
+target-profile, sampling, or surface-integration settings from redefining the
+physical study family.
+
 ## Suggested workflow
 
 For smooth moments, begin with a common moderate rule having roughly sixteen

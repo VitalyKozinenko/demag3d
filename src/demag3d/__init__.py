@@ -8,6 +8,12 @@ from .fieldmaps import (
     evaluate_axisymmetric_field_map,
     profile_radius_at_z,
 )
+from .reactors import (
+    AxisymmetricReactorGeometry,
+    axisymmetric_reactor_geometry,
+    equal_volume_reactor_geometry,
+    fixed_envelope_reactor_geometry,
+)
 from .studies import (
     AXIAL_MAGNETIZATION_RELATIVE_TOLERANCE,
     AxisymmetricVolumeFieldSample,
@@ -36,6 +42,7 @@ __all__ = [
     "AXIAL_MAGNETIZATION_RELATIVE_TOLERANCE",
     "AxisymmetricFieldMap",
     "AxisymmetricGrid",
+    "AxisymmetricReactorGeometry",
     "AxisymmetricScalarPlotData",
     "AxisymmetricVolumeFieldSample",
     "AxisymmetricVolumeQuadrature",
@@ -45,10 +52,13 @@ __all__ = [
     "axisymmetric_target_clip_polygon",
     "axisymmetric_target_outline",
     "axisymmetric_grid_from_profile",
+    "axisymmetric_reactor_geometry",
     "axisymmetric_volume_quadrature",
     "axisymmetric_volume_statistics",
     "evaluate_axisymmetric_field_map",
     "evaluate_axisymmetric_volume_field",
+    "equal_volume_reactor_geometry",
+    "fixed_envelope_reactor_geometry",
     "local_ddf_field",
     "magnetization_induced_B_macro",
     "plot_axis_centerline",

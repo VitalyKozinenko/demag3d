@@ -16,6 +16,8 @@ may approach zero, and exact on-surface evaluation is not supported.
 Closed reactor meshes can be generated from generic axisymmetric `[z, radius]`
 profiles, including flat, conical, and rounded bottoms. Rounded bottoms can be
 parameterized continuously from shallow spherical caps to a hemisphere.
+Comparable flat, conical, and spherical-cap reactor families can be normalized
+at fixed outer envelope or at equal intended smooth liquid volume.
 Curved profile and azimuthal resolution are controlled separately, and
 adaptive quadrature is recommended for demanding near-surface or cap-sensitive
 field evaluation. See

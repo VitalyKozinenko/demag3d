@@ -139,6 +139,56 @@ coordinate is \(r=a\sin\theta\). Requested tip, join, and cylindrical-top
 coordinates are assigned analytically so the cylinder does not acquire a
 spurious slope from floating-point endpoint mismatch.
 
+## Axisymmetric reactor geometry metadata
+
+`AxisymmetricReactorGeometry` represents one intended flat, cone-bottom, or
+spherical-cap-bottom reactor together with the piecewise-linear target profile
+used by downstream mesh and study tools. The public factories are
+`axisymmetric_reactor_geometry`, `fixed_envelope_reactor_geometry`, and
+`equal_volume_reactor_geometry`.
+
+For every bottom kind, `z0` is the lowest physical axial coordinate and the
+top is `z0 + total_height`. For a cone or spherical cap, `z0` is the bottom
+tip; for a flat cylinder, it is the bottom plane. The immutable metadata keeps
+the bottom kind, radius, bottom depth, cylinder height, total height,
+analytical smooth volume and surface area, target-profile volume, and relative
+profile-volume error. It also provides the corresponding dimensionless length
+and volume ratios. The target profile is exposed as a NumPy array backed by
+immutable storage. Neither ordinary item assignment nor re-enabling its
+writeable flag can alter the retained profile, and input arrays are copied so
+later caller mutation cannot change the reactor. This protection is preserved
+through standard shallow copying, deep copying, and pickle round trips.
+
+Canonical profile landmarks are evaluated in physical sequence: a non-flat
+bottom join is `z0 + bottom_depth`, and an optional cylinder top is
+`join + cylinder_height`. `z_max` returns that retained canonical top.
+`z0 + total_height` is mathematically identical but can differ from it by a
+few floating-point ulps because addition is not associative; constructor
+validation accepts only this coordinate-scaled ulp noise and rejects larger
+profile inconsistencies.
+
+`comparison_mode` records how the object was constructed:
+
+- `"direct"` has no normalization constraint and `comparison_target` is
+  `None`;
+- `"fixed_envelope"` stores the requested total height in
+  `comparison_target`, with units of length, and exposes it through
+  `fixed_total_height`;
+- `"equal_volume"` stores the requested intended smooth volume in
+  `comparison_target`, with units of volume, and exposes it through
+  `fixed_target_volume`.
+
+The mode must therefore always be interpreted together with the target; the
+target is not a universal dimensionless quantity.
+
+Smooth physical volume and area are analytical properties of the intended
+geometry. `target_profile_volume` instead describes the exact revolution of
+the retained piecewise-linear meridional profile. These are identical, up to
+roundoff, for flat and conical geometry. For spherical caps their difference
+is the finite-`n_bottom` target-geometry approximation error. Comparison
+normalizations and their study meaning are defined in
+[STUDIES.md](STUDIES.md#comparable-axisymmetric-reactor-families).
+
 ## Mesh diagnostics
 
 `TriangleMesh.surface_area` is the sum of all triangle areas and is
