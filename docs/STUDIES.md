@@ -566,6 +566,92 @@ robust percentile-based or other explicitly shared bulk-oriented limits where
 appropriate, and show deep-cone tail behavior separately from bulk
 distributions when that distinction is informative.
 
+## S6-F figure and provenance freeze
+
+The figure study defines the flat-reference aspect ratio as
+
+\[
+A_\mathrm{ref}=\frac{H_\mathrm{flat}}{R}.
+\]
+
+For the fixed-envelope family, \(T/R=A_\mathrm{ref}\). For the equal-volume
+family, \(V/(\pi R^3)=A_\mathrm{ref}\). The detailed S6-E/S6-F study uses
+\(A_\mathrm{ref}=2\) as a controlled reference slice in geometry space. It is
+not a universal reactor aspect ratio.
+
+### Aspect-ratio sensitivity and illustrative tall reactor
+
+The sensitivity study tested \(A_\mathrm{ref}=1.5, 2.0, 2.5\) without changing
+the frozen S6 production mesh, solver, or volume rule. Increasing
+\(A_\mathrm{ref}\) shifts signed \(x_\parallel\) means more positive. The
+fixed-cone zero-crossing behavior and the locations of cone magnitude and
+width minima depend strongly on \(A_\mathrm{ref}\); in particular, the
+\(A_\mathrm{ref}=2\) fixed-cone reversal near \(h/R\sim0.33\) is not universal.
+Spherical caps nevertheless retain lower `std` and `p95-p05` than cones at
+every tested matched aspect ratio, depth, and normalization.
+
+The additional \(A_\mathrm{ref}=4\) cases are an **illustrative tall reactor**
+chosen to better resemble expected experimental proportions. They are not the
+measured reactor geometry. Final engineering predictions require either the
+measured axisymmetric meridional profile \(r(z)\), or the actual STL/triangle
+geometry when meaningful non-axisymmetric features exist.
+
+Retaining 64 axial panels was not sufficiently comfortable at
+\(A_\mathrm{ref}=4\): the fixed-cap \(h/R=0.70\) 64-versus-128 comparison
+changed `p05` by approximately `1.074e-3`, slightly exceeding the existing
+`1e-3` tolerance. Illustrative \(A_\mathrm{ref}=4\) results therefore use
+`z_panels=128`, `z_order=2`, `radial_panels=24`, and `radial_order=2`. This
+approximately preserves the physical axial sampling density. It does not
+redefine the frozen \(A_\mathrm{ref}=2\) production rule of `64/2` axial by
+`24/2` radial sampling.
+
+### Figure interpretation and color policy
+
+Primary maps use the common symmetric bulk scale
+\(x_\parallel\in[-0.30,+0.30]\). The limit is based on robust volume
+percentiles with margin rather than pointwise extrema. Values near an ideal
+sharp cone apex may therefore saturate intentionally.
+
+Regular \(r\)-\(z\) visualization pixels are not volume quadrature points.
+All physical means, standard deviations, quantiles, CDFs, and tail fractions
+come from the validated volume-weighted sampling. Weighted CDFs describe
+physical volume fractions. A near-zero mean can arise from cancellation across
+a broad positive-and-negative local-field distribution; it does not imply a
+nearly zero field throughout the liquid. For the deep \(h/R=1.5\) cone, the
+weighted fraction above \(x_\parallel=0.5\) is only of order \(10^{-4}\), even
+though near-apex point values are much larger. Ideal-apex extrema remain
+corner sensitive and finite tip rounding remains a separate engineering
+issue.
+
+Axial centerline profiles are local spatial diagnostics, not volume
+distributions. Their endpoints exclude source boundaries and cone apices.
+
+### Reviewed report figure selection
+
+The frozen MAIN REPORT recommendation is:
+
+1. `trends/01_mean_x_parallel`
+2. `trends/04_cap_minus_cone`
+3. `aspect_ratio/06_aspect_ratio_cone_mean`
+4. `aspect_ratio/07_aspect_ratio_cap_minus_cone_width`
+5. `maps/01_fixed_envelope_maps`
+6. `maps/08_aspect_ratio_2_vs_4_maps`
+7. `distributions/10_weighted_cdf_fixed_envelope`
+8. `distributions/11_deep_cone_tail_survival`
+
+The frozen supporting set is:
+
+- `trends/02_bulk_magnitude`
+- `trends/03_inhomogeneity`
+- `trends/05_geometry_context`
+- `maps/02_equal_volume_maps`
+- `maps/03_aspect_ratio_fixed_cone_maps`
+- `maps/04_cone_cap_matched_maps`
+- `maps/06_tall_fixed_envelope_maps`
+- `maps/07_tall_equal_volume_maps`
+- `distributions/12_axial_centerline_profiles`
+- `distributions/13_equal_volume_cdf`
+
 ## Comparable axisymmetric reactor families
 
 Reactor-bottom comparisons support two distinct physical normalizations. Both
