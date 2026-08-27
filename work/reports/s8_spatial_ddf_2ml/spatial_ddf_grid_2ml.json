@@ -9,10 +9,10 @@
     "tag": "s7-flat-fill-baseline-validated"
   },
   "repository_at_export": {
-    "commit": "80acfe2bac74503e511e9c9f754b6bcfe4eeb0ff",
-    "tags_at_commit": [
-      "s7-flat-fill-baseline-validated"
-    ]
+    "commit": "1bafa031bfa3078cd6526aa3d062673d5b615051",
+    "tags_at_commit": [],
+    "source_tree_clean_before_generation": true,
+    "status_porcelain_before_generation": ""
   },
   "generation_command": "C:\\Users\\Vitaly\\.conda\\envs\\demag3d\\python.exe examples\\reactor_spatial_ddf_export.py --stl Reactor_SV_inner.stl --fill-volume-ml 2.0 --n-z 24 --n-q 12 --output-dir work\\reports\\s8_spatial_ddf_2ml",
   "stl": {
@@ -244,10 +244,13 @@
     }
   },
   "future_kernel_contract": {
+    "status": "implemented by S8-C in the separate spatial DDF kernel export",
     "model_a": "q_i,a(t) = x_parallel_i * sum_j(V_j*m_j,a(t))/sum_j(V_j)",
     "model_b": "q_i,a(t) = sum_j K_ij*m_j,a(t)",
+    "downstream_operation": "q = K @ m",
     "uniform_validation": "K @ ones approximately equals x_parallel at the same ordered target cells",
-    "source_cell_volume_folded_into_K_ij": "UNDECIDED/FUTURE CONTRACT"
+    "source_cell_volume_folded_into_K_ij": true,
+    "usage_warning": "DO NOT multiply source magnetization by cell_volume again before K @ m."
   },
   "units": {
     "positions": [
@@ -264,9 +267,16 @@
   "exclusions": "demag3d geometry data contain no concentration, polarization, gamma, Hz, or spin-Hamiltonian prefactor.",
   "outputs": {
     "npz": "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s8_spatial_ddf_2ml\\spatial_ddf_grid_2ml.npz",
+    "npz_sha256": "541774d760329032daa832edab87b9a4f61f31bde12752e55cdcaab1bcc6971b",
     "figures": [
-      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s8_spatial_ddf_2ml\\01_spatial_ddf_grid_2ml.png",
-      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s8_spatial_ddf_2ml\\01_spatial_ddf_grid_2ml.pdf"
+      {
+        "path": "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s8_spatial_ddf_2ml\\01_spatial_ddf_grid_2ml.png",
+        "sha256": "c16da9248cd369a02be59db5efd9c6cbebd7fa3f9be62c8171ab0803acdbe123"
+      },
+      {
+        "path": "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s8_spatial_ddf_2ml\\01_spatial_ddf_grid_2ml.pdf",
+        "sha256": "4002d4837a413d2464dfcd5d5e94e9557e15be3b29761cf1ba202cdce2a24eff"
+      }
     ]
   }
 }

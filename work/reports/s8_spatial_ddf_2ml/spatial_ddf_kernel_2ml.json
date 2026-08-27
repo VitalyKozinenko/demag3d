@@ -1,0 +1,305 @@
+{
+  "schema": {
+    "name": "demag3d.spatial_ddf_kernel",
+    "version": "1.0"
+  },
+  "description": "full geometry-only 2 mL spatial DDF coupling kernel",
+  "input_grid_sha256": "541774d760329032daa832edab87b9a4f61f31bde12752e55cdcaab1bcc6971b",
+  "kernel_contract": {
+    "rows": "target cells",
+    "columns": "source cells",
+    "equation": "q_i,a = sum_j K_ij m_j,a",
+    "downstream_operation": "q = K @ m",
+    "source_volume_folded_into_kernel": true,
+    "usage_warning": "DO NOT multiply source magnetization by cell_volume again before K @ m.",
+    "self_cell": "finite source-cell H_demag,z/M_z at its representative point + exactly 1/3 local Lorentz term",
+    "off_diagonal": "finite source-cell H_demag,z/M_z at the target representative point",
+    "target_convention": "representative-point collocation; no target-cell averaging",
+    "units": "dimensionless",
+    "B0_quantization_axis": "+z",
+    "solver": "AnalyticTriangleSolver",
+    "model_scope": "high-field reduced secular scalar DDF geometry kernel; not a complete arbitrary-vector Maxwell demagnetization tensor",
+    "cartesian_application": "apply the same scalar K independently to m_x, m_y, and m_z; PySeq subsequently applies (-1, -1, +2)",
+    "cross_cartesian_couplings": "not represented",
+    "geometry_free_D0_required": true,
+    "geometry_double_counting_warning": "For Model A or Model B, PySeq D0 must be geometry-free. Do not reuse a legacy/nonspatial coefficient that already contains sample geometry factor x together with demag3d x_i or K_ij."
+  },
+  "grid": {
+    "provenance": "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s8_spatial_ddf_2ml\\spatial_ddf_grid_2ml.npz",
+    "sha256": "541774d760329032daa832edab87b9a4f61f31bde12752e55cdcaab1bcc6971b",
+    "exact_array_match_to_accepted_s8_ab_export": true,
+    "n_z": 24,
+    "n_q": 12,
+    "n_cells": 288,
+    "ordering": "zero-based cell_id = axial_index * n_q + q_index; axial-major then q-major",
+    "representative_points_strictly_inside_own_cells": true
+  },
+  "source_geometry": {
+    "construction": "annular cell = outer simply-connected solid minus inner simply-connected solid; q_lo=0 has no inner solid",
+    "profile": "z_lo, z_hi, and all production-profile knots strictly between; radii scaled by sqrt(q boundary)",
+    "maximum_relative_source_volume_error": 5.002788344720735e-15
+  },
+  "geometry": {
+    "fill_volume_ml": 2.0,
+    "fill_height_mm": 11.053725948162334,
+    "physical_bottom_mm": 0.0,
+    "free_surface": "flat horizontal",
+    "profile_extraction_method": "horizontal triangle-plane section area A(z), converted with r=sqrt(A/pi)",
+    "profile_section_subdivisions": 4
+  },
+  "stl": {
+    "filename": "Reactor_SV_inner.stl",
+    "sha256": "4b83177a76dc76f494bbe5a4b490ea3813aed51ea40085f2a05d7ca8a3a8fe5d"
+  },
+  "provenance": {
+    "demag3d_input_baseline_commit": "80acfe2bac74503e511e9c9f754b6bcfe4eeb0ff",
+    "demag3d_input_baseline_tag": "s7-flat-fill-baseline-validated",
+    "repository_at_generation": {
+      "commit": "1bafa031bfa3078cd6526aa3d062673d5b615051",
+      "tags_at_commit": [],
+      "source_tree_clean_before_generation": true,
+      "status_porcelain_before_generation": ""
+    },
+    "generation_command": "C:\\Users\\Vitaly\\.conda\\envs\\demag3d\\python.exe examples\\reactor_spatial_ddf_kernel.py --stl Reactor_SV_inner.stl --grid-npz work\\reports\\s8_spatial_ddf_2ml\\spatial_ddf_grid_2ml.npz --output-dir work\\reports\\s8_spatial_ddf_2ml --n-azimuth 192"
+  },
+  "production_numerics": {
+    "n_azimuth": 192,
+    "solver": "AnalyticTriangleSolver",
+    "source_column_count": 288,
+    "solid_source_solve_count": 288,
+    "source_surface_triangles": 313344,
+    "source_surface_triangle_target_evaluations": 90243072,
+    "full_liquid_surface_triangles": 8448,
+    "kernel_generation_runtime_seconds": 55.330374799999845,
+    "total_script_runtime_seconds": 88.32783890000064
+  },
+  "kernel_diagnostics": {
+    "runtime_seconds": 55.330374799999845,
+    "source_column_count": 288,
+    "solid_source_solve_count": 288,
+    "total_surface_triangles_evaluated": 90243072,
+    "kernel_nbytes": 663552,
+    "minimum_entry": -0.5143204890403619,
+    "maximum_entry": 0.16569929540724096,
+    "mean_absolute_entry": 0.005935696471031243,
+    "minimum_diagonal": -0.5143204890403619,
+    "maximum_diagonal": -0.012437950891108662,
+    "mean_diagonal": -0.21859051809296867,
+    "maximum_source_volume_relative_error": 5.002788344720735e-15,
+    "representative_points_strictly_inside": true,
+    "shape": [
+      288,
+      288
+    ],
+    "dtype": "float64",
+    "matrix_asymmetry_maximum_absolute": 0.01802772756118598,
+    "diagonal_all_finite": true,
+    "diagonal_numerically_pathological": false
+  },
+  "uniform_response_validation": {
+    "identity": "K @ ones approximately equals x_parallel_static at the same representative points",
+    "maximum_absolute_error": 0.0009655039933413323,
+    "rms_error": 0.00016870678757690768,
+    "mean_absolute_error": 0.0001295014271364063,
+    "volume_weighted_mean_error": -0.00012946993374782556,
+    "x_parallel_static_statistics": {
+      "mean": -0.06516905956419461,
+      "std": 0.0720721543557267,
+      "rms": 0.09716687582688474,
+      "mean_abs": 0.07607308196676728,
+      "p05": -0.20953618847662553,
+      "p50": -0.0534183003171157,
+      "p95": 0.04570554262641757,
+      "p95_minus_p05": 0.2552417311030431,
+      "positive_fraction": 0.17013888888888887,
+      "negative_fraction": 0.8298611111111114
+    },
+    "x_parallel_kernel_uniform_statistics": {
+      "mean": -0.06529852949794245,
+      "std": 0.07204016161231158,
+      "rms": 0.09723005111446578,
+      "mean_abs": 0.07613613199732182,
+      "p05": -0.20960336771917593,
+      "p50": -0.05353737455074278,
+      "p95": 0.04554857235455814,
+      "p95_minus_p05": 0.2551519400737341,
+      "positive_fraction": 0.17013888888888887,
+      "negative_fraction": 0.8298611111111114
+    },
+    "kernel_minus_static_statistics": {
+      "mean": -0.0001294699337478361,
+      "std": -3.199274341511571e-05,
+      "rms": 6.317528758104096e-05,
+      "mean_abs": 6.305003055454006e-05,
+      "p05": -6.717924255039698e-05,
+      "p50": -0.00011907423362708669,
+      "p95": -0.00015697027185943013,
+      "p95_minus_p05": -8.97910293090054e-05,
+      "positive_fraction": 0.0,
+      "negative_fraction": 0.0
+    }
+  },
+  "internal_boundary_cancellation": {
+    "comparison": "sum of all finite source-cell responses versus independently solved complete 2 mL liquid geometry",
+    "maximum_absolute_error": 4.107825191113079e-15,
+    "rms_error": 9.533613898904855e-16,
+    "mean_absolute_error": 7.670158152521688e-16,
+    "volume_weighted_mean_error": -1.3506448563738184e-16,
+    "full_liquid_recomputed_minus_accepted_static": {
+      "maximum_absolute_error": 0.0009655039933411103,
+      "rms_error": 0.0001687067875768123,
+      "mean_absolute_error": 0.0001295014271362692,
+      "volume_weighted_mean_error": -0.0001294699337476905
+    }
+  },
+  "mesh_guard": {
+    "performed": true,
+    "selected_production_n_azimuth": 192,
+    "lower_n_azimuth": 96,
+    "upper_n_azimuth": 192,
+    "scope": "complete kernel; includes every source and target cell",
+    "source_regions_covered": [
+      "central core",
+      "outer radial region",
+      "bottom transition",
+      "upper cylindrical region"
+    ],
+    "acceptance_basis": "bounded absolute 96-versus-192 differences plus demonstrated contraction on a targeted 192-versus-384 refinement; thresholds are dimensionless",
+    "all_entries": {
+      "maximum_absolute_difference": 0.0013091420005065246,
+      "rms_difference": 7.391218669566073e-05
+    },
+    "self_entries": {
+      "maximum_absolute_difference": 0.0001856688024508557,
+      "rms_difference": 0.00015594657039456802
+    },
+    "near_entries": {
+      "maximum_absolute_difference": 0.0013091420005065246,
+      "rms_difference": 0.00044848517250575234
+    },
+    "far_entries": {
+      "maximum_absolute_difference": 0.0003564788089780446,
+      "rms_difference": 1.773414211138371e-05
+    },
+    "uniform_response": {
+      "maximum_absolute_difference": 0.0009655039933411935,
+      "rms_difference": 0.0001687067875767724
+    },
+    "limits": {
+      "maximum_absolute_entry_difference": 0.0015,
+      "rms_entry_difference": 0.0001,
+      "maximum_absolute_uniform_response_difference": 0.0015,
+      "targeted_96_to_192_vs_192_to_384_rms_contraction": 2.5,
+      "targeted_96_to_192_vs_192_to_384_max_contraction": 1.5
+    },
+    "upper_kernel_runtime_seconds": 55.330374799999845,
+    "targeted_convergence": {
+      "reference_n_azimuth": 384,
+      "source_count": 4,
+      "by_source": {
+        "central_core": {
+          "cell_id": 144,
+          "axial_index": 12,
+          "q_index": 0,
+          "difference_96_to_192": {
+            "maximum_absolute": 0.00012024207402852594,
+            "rms": 1.0672179607887718e-05,
+            "self_absolute": 0.0001005197204346775
+          },
+          "difference_192_to_384": {
+            "maximum_absolute": 3.0109226082528084e-05,
+            "rms": 2.6690298577356303e-06,
+            "self_absolute": 2.510143669476328e-05
+          }
+        },
+        "outer_radial": {
+          "cell_id": 155,
+          "axial_index": 12,
+          "q_index": 11,
+          "difference_96_to_192": {
+            "maximum_absolute": 0.0012642172505834548,
+            "rms": 8.733478329560015e-05,
+            "self_absolute": 0.00016309484882037761
+          },
+          "difference_192_to_384": {
+            "maximum_absolute": 0.0003424773457021413,
+            "rms": 2.3671085257337513e-05,
+            "self_absolute": 4.1393025177804965e-05
+          }
+        },
+        "bottom_transition": {
+          "cell_id": 6,
+          "axial_index": 0,
+          "q_index": 6,
+          "difference_96_to_192": {
+            "maximum_absolute": 0.0002514745220887557,
+            "rms": 2.3971673791927798e-05,
+            "self_absolute": 8.775415494499672e-05
+          },
+          "difference_192_to_384": {
+            "maximum_absolute": 6.316352615437504e-05,
+            "rms": 5.561948227406438e-06,
+            "self_absolute": 1.3795719312259536e-05
+          }
+        },
+        "upper_cylindrical": {
+          "cell_id": 270,
+          "axial_index": 22,
+          "q_index": 6,
+          "difference_96_to_192": {
+            "maximum_absolute": 0.0009630132609417252,
+            "rms": 8.238104590112829e-05,
+            "self_absolute": 0.0001812345330404197
+          },
+          "difference_192_to_384": {
+            "maximum_absolute": 0.00024889540544204003,
+            "rms": 2.1081300014875156e-05,
+            "self_absolute": 4.432029627821077e-05
+          }
+        }
+      },
+      "aggregate": {
+        "difference_96_to_192_maximum_absolute": 0.0012642172505834548,
+        "difference_192_to_384_maximum_absolute": 0.0003424773457021413,
+        "maximum_error_contraction": 3.6913894202011464,
+        "difference_96_to_192_rms": 6.144619121439273e-05,
+        "difference_192_to_384_rms": 1.6146210670333386e-05,
+        "rms_error_contraction": 3.8056106456787604
+      },
+      "passed": true
+    },
+    "passed": true,
+    "internal_boundary_cancellation": {
+      "maximum_absolute_error": 4.107825191113079e-15,
+      "rms_error": 9.533613898904855e-16,
+      "mean_absolute_error": 7.670158152521688e-16,
+      "volume_weighted_mean_error": -1.3506448563738184e-16
+    }
+  },
+  "exclusions": [
+    "concentration",
+    "polarization",
+    "gamma",
+    "Hz",
+    "rad/s",
+    "spin operators",
+    "density matrices",
+    "physical DDF prefactor",
+    "secular spin-component weights"
+  ],
+  "outputs": {
+    "npz": "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s8_spatial_ddf_2ml\\spatial_ddf_kernel_2ml.npz",
+    "npz_sha256": "cd64d6d919a2c3ee364bffd050675a4f89d93f982849d134ff2d938e68432b45",
+    "json": "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s8_spatial_ddf_2ml\\spatial_ddf_kernel_2ml.json",
+    "validation_figures": [
+      {
+        "path": "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s8_spatial_ddf_2ml\\02_spatial_ddf_kernel_uniform_validation.png",
+        "sha256": "05f9fa929efc81caef0ea7a449e7d95f6acf0f4ea02de43486012065fb72fbd5"
+      },
+      {
+        "path": "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s8_spatial_ddf_2ml\\02_spatial_ddf_kernel_uniform_validation.pdf",
+        "sha256": "60cf6c3864fd96dd281dafff7a59bdb17b6e1b70c91d4fa56f99ebd9a938dbd9"
+      }
+    ]
+  }
+}
