@@ -26,6 +26,7 @@ from .studies import (
     target_profile_volume,
     weighted_cdf,
 )
+from .spatial import AxisymmetricSpatialGrid, axisymmetric_spatial_grid
 from .visualization import (
     AxisymmetricScalarPlotData,
     ScalarQuantity,
@@ -44,6 +45,7 @@ __all__ = [
     "AxisymmetricGrid",
     "AxisymmetricReactorGeometry",
     "AxisymmetricScalarPlotData",
+    "AxisymmetricSpatialGrid",
     "AxisymmetricVolumeFieldSample",
     "AxisymmetricVolumeQuadrature",
     "ScalarQuantity",
@@ -53,6 +55,7 @@ __all__ = [
     "axisymmetric_target_outline",
     "axisymmetric_grid_from_profile",
     "axisymmetric_reactor_geometry",
+    "axisymmetric_spatial_grid",
     "axisymmetric_volume_quadrature",
     "axisymmetric_volume_statistics",
     "evaluate_axisymmetric_field_map",

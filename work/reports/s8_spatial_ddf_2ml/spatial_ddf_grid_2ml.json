@@ -1,0 +1,272 @@
+{
+  "schema": {
+    "name": "demag3d.spatial_ddf_grid",
+    "version": "1.0"
+  },
+  "description": "2 mL actual-reactor spatial DDF grid",
+  "baseline": {
+    "commit": "80acfe2bac74503e511e9c9f754b6bcfe4eeb0ff",
+    "tag": "s7-flat-fill-baseline-validated"
+  },
+  "repository_at_export": {
+    "commit": "80acfe2bac74503e511e9c9f754b6bcfe4eeb0ff",
+    "tags_at_commit": [
+      "s7-flat-fill-baseline-validated"
+    ]
+  },
+  "generation_command": "C:\\Users\\Vitaly\\.conda\\envs\\demag3d\\python.exe examples\\reactor_spatial_ddf_export.py --stl Reactor_SV_inner.stl --fill-volume-ml 2.0 --n-z 24 --n-q 12 --output-dir work\\reports\\s8_spatial_ddf_2ml",
+  "stl": {
+    "filename": "Reactor_SV_inner.stl",
+    "sha256": "4b83177a76dc76f494bbe5a4b490ea3813aed51ea40085f2a05d7ca8a3a8fe5d"
+  },
+  "geometry": {
+    "fill_volume_ml": 2.0,
+    "fill_height_mm": 11.053725948162334,
+    "physical_bottom_mm": 0.0,
+    "free_surface": "flat horizontal",
+    "profile_extraction_method": "horizontal triangle-plane section area A(z), converted with r=sqrt(A/pi)",
+    "profile_section_subdivisions": 4
+  },
+  "production_grid": {
+    "n_z": 24,
+    "n_q": 12,
+    "n_cells": 288,
+    "cell_ordering": "zero-based cell_id = axial_index * n_q + q_index; axial-major then q-major",
+    "equal_volume_method": "invert exact cumulative volume of the piecewise-linear R(z) profile for axial boundaries, then split q uniformly",
+    "cell_boundary": "z_lo <= z <= z_hi; sqrt(q_lo)*R(z) <= r <= sqrt(q_hi)*R(z)",
+    "representative_point": "exact volume-weighted z centroid of axial slab; q midpoint; r=sqrt(q_mid)*R(z_centroid); azimuth phi=0",
+    "cell_volume_m3": {
+      "exact_target_per_cell": 6.944444444444444e-09,
+      "mean": 6.944444444444444e-09,
+      "minimum": 6.944444444444389e-09,
+      "maximum": 6.9444444444444675e-09,
+      "total": 2e-06,
+      "maximum_relative_mismatch": 7.980638549911611e-15
+    }
+  },
+  "x_parallel": {
+    "definition": "x_parallel = 1/3 - N_parallel = 1/3 + H_demag,z/M_z for unit +z magnetization",
+    "solver": "AnalyticTriangleSolver",
+    "magnetization_axis": "+z",
+    "surface_mesh": {
+      "n_azimuth": 96,
+      "wall_triangles": 4032,
+      "bottom_triangles": 96,
+      "free_surface_triangles": 96,
+      "total_surface_triangles": 4224
+    }
+  },
+  "high_resolution_reference": {
+    "controls": {
+      "z_panels": 64,
+      "z_order": 2,
+      "radial_panels": 24,
+      "radial_order": 2,
+      "n_points": 6144
+    },
+    "statistics": {
+      "mean": -0.06550994865580936,
+      "std": 0.07265006410592226,
+      "rms": 0.09782425664159883,
+      "mean_abs": 0.07645529453779433,
+      "p05": -0.21164299436169814,
+      "p50": -0.053953858200196436,
+      "p95": 0.0447212798563541,
+      "p95_minus_p05": 0.25636427421805225,
+      "positive_fraction": 0.17033972757847152,
+      "negative_fraction": 0.8296602724215285
+    }
+  },
+  "grid_refinement": {
+    "production_statistics": {
+      "mean": -0.06516905956419461,
+      "std": 0.0720721543557267,
+      "rms": 0.09716687582688474,
+      "mean_abs": 0.07607308196676728,
+      "p05": -0.20953618847662553,
+      "p50": -0.0534183003171157,
+      "p95": 0.04570554262641757,
+      "p95_minus_p05": 0.2552417311030431,
+      "positive_fraction": 0.17013888888888887,
+      "negative_fraction": 0.8298611111111114
+    },
+    "refinement_grid": {
+      "n_z": 32,
+      "n_q": 16,
+      "n_cells": 512
+    },
+    "refinement_statistics": {
+      "mean": -0.0653032446644662,
+      "std": 0.07229514721261975,
+      "rms": 0.09742228735870194,
+      "mean_abs": 0.07622425439810662,
+      "p05": -0.21254214513827602,
+      "p50": -0.05375685139829006,
+      "p95": 0.04280803665824534,
+      "p95_minus_p05": 0.25535018179652136,
+      "positive_fraction": 0.16796875000000006,
+      "negative_fraction": 0.8320312500000001
+    },
+    "production_minus_reference": {
+      "mean": {
+        "signed": 0.00034088909161475445,
+        "absolute": 0.00034088909161475445
+      },
+      "std": {
+        "signed": -0.0005779097501955599,
+        "absolute": 0.0005779097501955599
+      },
+      "rms": {
+        "signed": -0.0006573808147140869,
+        "absolute": 0.0006573808147140869
+      },
+      "mean_abs": {
+        "signed": -0.00038221257102705186,
+        "absolute": 0.00038221257102705186
+      },
+      "p05": {
+        "signed": 0.0021068058850726157,
+        "absolute": 0.0021068058850726157
+      },
+      "p50": {
+        "signed": 0.0005355578830807395,
+        "absolute": 0.0005355578830807395
+      },
+      "p95": {
+        "signed": 0.000984262770063471,
+        "absolute": 0.000984262770063471
+      },
+      "p95_minus_p05": {
+        "signed": -0.0011225431150091447,
+        "absolute": 0.0011225431150091447
+      },
+      "positive_fraction": {
+        "signed": -0.00020083868958264972,
+        "absolute": 0.00020083868958264972
+      },
+      "negative_fraction": {
+        "signed": 0.00020083868958287177,
+        "absolute": 0.00020083868958287177
+      }
+    },
+    "refinement_minus_reference": {
+      "mean": {
+        "signed": 0.00020670399134316286,
+        "absolute": 0.00020670399134316286
+      },
+      "std": {
+        "signed": -0.0003549168933025121,
+        "absolute": 0.0003549168933025121
+      },
+      "rms": {
+        "signed": -0.0004019692828968885,
+        "absolute": 0.0004019692828968885
+      },
+      "mean_abs": {
+        "signed": -0.00023104013968770765,
+        "absolute": 0.00023104013968770765
+      },
+      "p05": {
+        "signed": -0.0008991507765778728,
+        "absolute": 0.0008991507765778728
+      },
+      "p50": {
+        "signed": 0.0001970068019063742,
+        "absolute": 0.0001970068019063742
+      },
+      "p95": {
+        "signed": -0.0019132431981087605,
+        "absolute": 0.0019132431981087605
+      },
+      "p95_minus_p05": {
+        "signed": -0.0010140924215308877,
+        "absolute": 0.0010140924215308877
+      },
+      "positive_fraction": {
+        "signed": -0.0023709775784714615,
+        "absolute": 0.0023709775784714615
+      },
+      "negative_fraction": {
+        "signed": 0.0023709775784716003,
+        "absolute": 0.0023709775784716003
+      }
+    },
+    "production_minus_refinement": {
+      "mean": {
+        "signed": 0.00013418510027159158,
+        "absolute": 0.00013418510027159158
+      },
+      "std": {
+        "signed": -0.00022299285689304782,
+        "absolute": 0.00022299285689304782
+      },
+      "rms": {
+        "signed": -0.00025541153181719845,
+        "absolute": 0.00025541153181719845
+      },
+      "mean_abs": {
+        "signed": -0.00015117243133934422,
+        "absolute": 0.00015117243133934422
+      },
+      "p05": {
+        "signed": 0.0030059566616504885,
+        "absolute": 0.0030059566616504885
+      },
+      "p50": {
+        "signed": 0.0003385510811743653,
+        "absolute": 0.0003385510811743653
+      },
+      "p95": {
+        "signed": 0.0028975059681722315,
+        "absolute": 0.0028975059681722315
+      },
+      "p95_minus_p05": {
+        "signed": -0.00010845069347825698,
+        "absolute": 0.00010845069347825698
+      },
+      "positive_fraction": {
+        "signed": 0.002170138888888812,
+        "absolute": 0.002170138888888812
+      },
+      "negative_fraction": {
+        "signed": -0.0021701388888887285,
+        "absolute": 0.0021701388888887285
+      }
+    },
+    "recommendation": {
+      "n_z": 24,
+      "n_q": 12,
+      "n_cells": 288,
+      "production_grid_adequate": true,
+      "basis": "production-vs-reference moment maximum <= 1e-3 and quantile/width maximum <= 3.5e-3",
+      "production_moment_maximum_absolute_difference": 0.0006573808147140869,
+      "production_quantile_width_maximum_absolute_difference": 0.0021068058850726157
+    }
+  },
+  "future_kernel_contract": {
+    "model_a": "q_i,a(t) = x_parallel_i * sum_j(V_j*m_j,a(t))/sum_j(V_j)",
+    "model_b": "q_i,a(t) = sum_j K_ij*m_j,a(t)",
+    "uniform_validation": "K @ ones approximately equals x_parallel at the same ordered target cells",
+    "source_cell_volume_folded_into_K_ij": "UNDECIDED/FUTURE CONTRACT"
+  },
+  "units": {
+    "positions": [
+      "mm",
+      "m"
+    ],
+    "cell_volume": [
+      "mm3",
+      "m3"
+    ],
+    "x_parallel": "dimensionless",
+    "B0_quantization_axis": "+z"
+  },
+  "exclusions": "demag3d geometry data contain no concentration, polarization, gamma, Hz, or spin-Hamiltonian prefactor.",
+  "outputs": {
+    "npz": "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s8_spatial_ddf_2ml\\spatial_ddf_grid_2ml.npz",
+    "figures": [
+      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s8_spatial_ddf_2ml\\01_spatial_ddf_grid_2ml.png",
+      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s8_spatial_ddf_2ml\\01_spatial_ddf_grid_2ml.pdf"
+    ]
+  }
+}
