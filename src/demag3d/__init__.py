@@ -26,7 +26,14 @@ from .studies import (
     target_profile_volume,
     weighted_cdf,
 )
-from .spatial import AxisymmetricSpatialGrid, axisymmetric_spatial_grid
+from .spatial import (
+    AxisymmetricDDFKernel,
+    AxisymmetricDDFKernelDiagnostics,
+    AxisymmetricSpatialGrid,
+    axisymmetric_cell_source_profiles,
+    axisymmetric_spatial_grid,
+    build_axisymmetric_ddf_kernel,
+)
 from .visualization import (
     AxisymmetricScalarPlotData,
     ScalarQuantity,
@@ -43,6 +50,8 @@ __all__ = [
     "AXIAL_MAGNETIZATION_RELATIVE_TOLERANCE",
     "AxisymmetricFieldMap",
     "AxisymmetricGrid",
+    "AxisymmetricDDFKernel",
+    "AxisymmetricDDFKernelDiagnostics",
     "AxisymmetricReactorGeometry",
     "AxisymmetricScalarPlotData",
     "AxisymmetricSpatialGrid",
@@ -55,7 +64,9 @@ __all__ = [
     "axisymmetric_target_outline",
     "axisymmetric_grid_from_profile",
     "axisymmetric_reactor_geometry",
+    "axisymmetric_cell_source_profiles",
     "axisymmetric_spatial_grid",
+    "build_axisymmetric_ddf_kernel",
     "axisymmetric_volume_quadrature",
     "axisymmetric_volume_statistics",
     "evaluate_axisymmetric_field_map",

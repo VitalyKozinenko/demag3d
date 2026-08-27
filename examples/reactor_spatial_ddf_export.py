@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -94,6 +95,41 @@ def _arguments() -> argparse.Namespace:
     parser.add_argument("--n-q", type=int, default=DEFAULT_N_Q)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     return parser.parse_args()
+
+
+def _repository_provenance_before_generation() -> dict[str, object]:
+    """Return Git provenance captured before any output artifact is written."""
+
+    repository = dict(_repository_provenance())
+    try:
+        completed = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=all"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        repository["source_tree_clean_before_generation"] = None
+        repository["status_porcelain_before_generation"] = None
+    else:
+        status = completed.stdout.rstrip("\n")
+        repository["source_tree_clean_before_generation"] = status == ""
+        repository["status_porcelain_before_generation"] = status
+    return repository
+
+
+def _model_b_contract_metadata() -> dict[str, object]:
+    """Return the finalized full-kernel source-volume convention."""
+
+    return {
+        "status": "implemented by S8-C in the separate spatial DDF kernel export",
+        "model_a": "q_i,a(t) = x_parallel_i * sum_j(V_j*m_j,a(t))/sum_j(V_j)",
+        "model_b": "q_i,a(t) = sum_j K_ij*m_j,a(t)",
+        "downstream_operation": "q = K @ m",
+        "uniform_validation": "K @ ones approximately equals x_parallel at the same ordered target cells",
+        "source_cell_volume_folded_into_K_ij": True,
+        "usage_warning": "DO NOT multiply source magnetization by cell_volume again before K @ m.",
+    }
 
 
 def _statistics(values: np.ndarray, volumes: np.ndarray) -> dict[str, float]:
@@ -263,6 +299,8 @@ def main() -> None:
     args = _arguments()
     if not np.isfinite(args.fill_volume_ml) or args.fill_volume_ml <= 0.0:
         raise ValueError("fill-volume-ml must be finite and positive")
+    repository = _repository_provenance_before_generation()
+    generation_command = _generation_command()
     output_dir = args.output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -331,13 +369,12 @@ def main() -> None:
     figure_paths = _figure(
         output_dir, liquid_profile, production_grid, production_x, args.fill_volume_ml
     )
-    repository = _repository_provenance()
     metadata = {
         "schema": {"name": SCHEMA_NAME, "version": SCHEMA_VERSION},
         "description": f"{args.fill_volume_ml:g} mL actual-reactor spatial DDF grid",
         "baseline": {"commit": BASELINE_COMMIT, "tag": BASELINE_TAG},
         "repository_at_export": repository,
-        "generation_command": _generation_command(),
+        "generation_command": generation_command,
         "stl": {"filename": stl.path.name, "sha256": _sha256(stl.path)},
         "geometry": {
             "fill_volume_ml": args.fill_volume_ml,
@@ -401,12 +438,7 @@ def main() -> None:
                 "production_quantile_width_maximum_absolute_difference": production_width_maximum,
             },
         },
-        "future_kernel_contract": {
-            "model_a": "q_i,a(t) = x_parallel_i * sum_j(V_j*m_j,a(t))/sum_j(V_j)",
-            "model_b": "q_i,a(t) = sum_j K_ij*m_j,a(t)",
-            "uniform_validation": "K @ ones approximately equals x_parallel at the same ordered target cells",
-            "source_cell_volume_folded_into_K_ij": "UNDECIDED/FUTURE CONTRACT",
-        },
+        "future_kernel_contract": _model_b_contract_metadata(),
         "units": {
             "positions": ["mm", "m"],
             "cell_volume": ["mm3", "m3"],
@@ -414,7 +446,14 @@ def main() -> None:
             "B0_quantization_axis": "+z",
         },
         "exclusions": "demag3d geometry data contain no concentration, polarization, gamma, Hz, or spin-Hamiltonian prefactor.",
-        "outputs": {"npz": str(npz_path), "figures": figure_paths},
+        "outputs": {
+            "npz": str(npz_path),
+            "npz_sha256": _sha256(npz_path),
+            "figures": [
+                {"path": path, "sha256": _sha256(Path(path))}
+                for path in figure_paths
+            ],
+        },
     }
     json_path = output_dir / f"spatial_ddf_grid_{volume_stem}.json"
     json_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
