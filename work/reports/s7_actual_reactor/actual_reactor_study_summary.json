@@ -1,0 +1,359 @@
+{
+  "stage": "S7-A/B/C1",
+  "stl_path": "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\Reactor_SV_inner.stl",
+  "stl": {
+    "vertex_count": 336,
+    "face_count": 668,
+    "watertight": true,
+    "bounds_mm": [
+      [
+        -9.208651542663574,
+        -9.23361873626709,
+        -68.40959167480469
+      ],
+      [
+        9.24194622039795,
+        9.23361873626709,
+        2.050275224322793e-15
+      ]
+    ],
+    "extents_mm": [
+      18.450597763061523,
+      18.46723747253418,
+      68.40959167480469
+    ],
+    "signed_volume_mm3": 13761.693002730184,
+    "volume_mm3": 13761.693002730184,
+    "volume_ml": 13.761693002730183,
+    "center_of_mass_mm": [
+      1.1852319996110348e-06,
+      1.2115129575231115e-10,
+      -32.98974724304019
+    ],
+    "symmetry_axis_index": 2,
+    "symmetry_axis_name": "Z",
+    "transverse_center_mm": [
+      1.8503717077085943e-16,
+      -5.921189464667501e-16
+    ],
+    "transverse_extent_mismatch": 0.0009014455677841292,
+    "maximum_section_extent_mismatch": 0.007111337064512918
+  },
+  "profile_guard": {
+    "production_nodes": 37,
+    "reference_nodes": 145,
+    "production_volume_mm3": 13761.536110554636,
+    "reference_volume_mm3": 13761.683196594255,
+    "relative_volume_difference": 1.0688084990566005e-05,
+    "fill_height_differences_mm": {
+      "0.5": 0.00016114107048628007,
+      "1": 0.0001751521351359142,
+      "2": 0.0001751521351359142,
+      "3": 0.0001751521351359142,
+      "4": 0.0001751521351359142,
+      "5": 0.0001751521351359142
+    },
+    "radius_differences_mm": {
+      "0": 0.0,
+      "2": 0.0003681945798081898,
+      "4": 0.00014928425086147001,
+      "6": 0.0,
+      "8": 0.0,
+      "10": 0.0,
+      "12": 0.0
+    },
+    "checkpoint_max_radius_difference_mm": 0.0003681945798081898,
+    "lower_region_reference_knot_max_radius_difference_mm": 0.000589355003999259,
+    "lower_region_reference_knot_max_radius_difference_z_mm": 1.342503547668457
+  },
+  "stl_profile_volume_difference_mm3": -0.15689217554790957,
+  "stl_profile_relative_volume_difference": -1.1400644929136533e-05,
+  "fill_levels": [
+    {
+      "fill_volume_ml": 0.5,
+      "fill_volume_mm3": 500.0,
+      "fill_height_mm": 3.525360319674471,
+      "absolute_z_fill_mm": 3.525360319674471,
+      "fill_fraction_total_volume": 0.03633315321655965,
+      "fill_fraction_total_height": 0.05153312910319364
+    },
+    {
+      "fill_volume_ml": 1.0,
+      "fill_volume_mm3": 1000.0,
+      "fill_height_mm": 6.040065844687907,
+      "absolute_z_fill_mm": 6.040065844687907,
+      "fill_fraction_total_volume": 0.0726663064331193,
+      "fill_fraction_total_height": 0.0882926750009015
+    },
+    {
+      "fill_volume_ml": 2.0,
+      "fill_volume_mm3": 2000.0,
+      "fill_height_mm": 11.053725948162334,
+      "absolute_z_fill_mm": 11.053725948162334,
+      "fill_fraction_total_volume": 0.1453326128662386,
+      "fill_fraction_total_height": 0.16158152208695947
+    },
+    {
+      "fill_volume_ml": 3.0,
+      "fill_volume_mm3": 3000.0,
+      "fill_height_mm": 16.06738605163676,
+      "absolute_z_fill_mm": 16.06738605163676,
+      "fill_fraction_total_volume": 0.21799891929935794,
+      "fill_fraction_total_height": 0.23487036917301748
+    },
+    {
+      "fill_volume_ml": 4.0,
+      "fill_volume_mm3": 4000.0,
+      "fill_height_mm": 21.08104615511119,
+      "absolute_z_fill_mm": 21.08104615511119,
+      "fill_fraction_total_volume": 0.2906652257324772,
+      "fill_fraction_total_height": 0.30815921625907544
+    },
+    {
+      "fill_volume_ml": 5.0,
+      "fill_volume_mm3": 5000.0,
+      "fill_height_mm": 26.094706258585614,
+      "absolute_z_fill_mm": 26.094706258585614,
+      "fill_fraction_total_volume": 0.3633315321655965,
+      "fill_fraction_total_height": 0.3814480633451334
+    }
+  ],
+  "surface_mesh_guard_differences": {
+    "mean": 9.19101291645269e-05,
+    "std": 1.0627493010104128e-05,
+    "rms": 6.724790061768404e-05,
+    "mean_abs": 6.763700561854269e-05,
+    "p05": 5.350322413255615e-05,
+    "p50": 9.718689916557444e-05,
+    "p95": 6.616617340904352e-05,
+    "p95_minus_p05": 1.2662949276487367e-05,
+    "positive_fraction": 0.0002541377448728177,
+    "negative_fraction": 0.00025413774487285934
+  },
+  "surface_mesh_guard_passed": true,
+  "volume_sampling_guard_differences": {
+    "mean": 7.476027200234436e-06,
+    "std": 1.077387302857169e-05,
+    "rms": 4.6145598833757795e-07,
+    "mean_abs": 8.233449514644109e-06,
+    "p05": 0.00011251782485738326,
+    "p50": 5.427564346560665e-05,
+    "p95": 9.138345811232629e-06,
+    "p95_minus_p05": 0.00012165617066861589,
+    "positive_fraction": 2.38222358716067e-05,
+    "negative_fraction": 2.38222358717316e-05
+  },
+  "volume_sampling_guard_passed": true,
+  "selected_controls": {
+    "solver": "AnalyticTriangleSolver",
+    "n_azimuth": 96,
+    "z_panels": 64,
+    "z_order": 2,
+    "radial_panels": 24,
+    "radial_order": 2
+  },
+  "common_map_scale_procedure": "equal-fill mixture weighted absolute-value p99, rounded upward to 0.01",
+  "common_map_x_limit": 0.42,
+  "interpretation": {
+    "cylindrical_section_start_height_mm": 4.2768402099609375,
+    "volume_below_cylindrical_section_ml": 0.6483156818897499,
+    "volume_where_more_than_half_lies_above_bottom_transition_ml": 1.2966313637794997,
+    "mean_first": -0.33235535903971397,
+    "mean_last": 0.12016157990624779,
+    "std_first": 0.07643705488891687,
+    "std_last": 0.08981391684445597,
+    "p95_minus_p05_first": 0.23826384444806026,
+    "p95_minus_p05_last": 0.2872356012850239,
+    "five_ml_height_fraction": 0.3814480633451334,
+    "largest_discrete_slopes": {
+      "mean": {
+        "interval_ml": [
+          0.5,
+          1.0
+        ],
+        "slope_per_ml": 0.23196745321157952
+      },
+      "std": {
+        "interval_ml": [
+          3.0,
+          3.5
+        ],
+        "slope_per_ml": 0.006910420093995867
+      },
+      "p95_minus_p05": {
+        "interval_ml": [
+          1.0,
+          1.5
+        ],
+        "slope_per_ml": 0.02423232719003232
+      }
+    }
+  },
+  "outputs": {
+    "metrics_csv": "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\actual_reactor_fill_metrics.csv",
+    "profile_csv": "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\actual_reactor_profile.csv",
+    "fill_levels_csv": "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\actual_reactor_fill_levels.csv",
+    "map_npz": [
+      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\actual_reactor_map_0p5ml.npz",
+      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\actual_reactor_map_1p0ml.npz",
+      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\actual_reactor_map_2p0ml.npz",
+      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\actual_reactor_map_3p0ml.npz",
+      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\actual_reactor_map_4p0ml.npz",
+      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\actual_reactor_map_5p0ml.npz"
+    ],
+    "figures": [
+      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\01_stl_profile_validation.png",
+      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\01_stl_profile_validation.pdf",
+      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\03_actual_reactor_fill_levels.png",
+      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\03_actual_reactor_fill_levels.pdf",
+      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\04_actual_reactor_metrics_vs_volume.png",
+      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\04_actual_reactor_metrics_vs_volume.pdf",
+      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\02_actual_reactor_fill_maps.png",
+      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\02_actual_reactor_fill_maps.pdf",
+      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\05_actual_reactor_weighted_cdf.png",
+      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\05_actual_reactor_weighted_cdf.pdf"
+    ],
+    "profile_npz": "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\actual_reactor_profile.npz",
+    "volume_sample_npz": [
+      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\actual_reactor_volume_samples_0p5ml.npz",
+      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\actual_reactor_volume_samples_2p0ml.npz",
+      "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\work\\reports\\s7_actual_reactor\\actual_reactor_volume_samples_5p0ml.npz"
+    ]
+  },
+  "caveats": [
+    "uniform axial magnetization",
+    "flat liquid free surface; meniscus ignored",
+    "STL reduced to an axisymmetric area-equivalent r(z) profile",
+    "STL approximates the fabricated reactor",
+    "x_parallel is dimensionless",
+    "B_DDF,z = mu0 M_z x_parallel",
+    "only filled liquid is magnetized; the full outline is visual context"
+  ],
+  "provenance": {
+    "stl_path": "C:\\Users\\Vitaly\\Documents\\Projects\\demag3d\\Reactor_SV_inner.stl",
+    "stl_filename": "Reactor_SV_inner.stl",
+    "stl_sha256": "4b83177a76dc76f494bbe5a4b490ea3813aed51ea40085f2a05d7ca8a3a8fe5d",
+    "repository_commit": "6fc6f916797e24c49d640f9c3a68b55a716bb7d7",
+    "repository_tags": [
+      "s6-figures-validated"
+    ],
+    "generation_command": "not recorded by the original S7-A/B/C1 run",
+    "artifact_refresh_command": "C:\\Users\\Vitaly\\.conda\\envs\\demag3d\\python.exe - (S7-F1 targeted artifact refresh; recalculated only 0.5, 2.0, 5.0 mL)",
+    "profile_extraction_method": "horizontal triangle-plane section area A(z), converted with r=sqrt(A/pi)",
+    "profile_production_nodes": 37,
+    "profile_reference_nodes": 145,
+    "profile_section_subdivisions": 4,
+    "reference_profile_section_subdivisions": 16
+  },
+  "surface_mesh_by_fill": [
+    {
+      "fill_volume_ml": 0.5,
+      "fill_height_mm": 3.525360319674471,
+      "liquid_profile_nodes": 17,
+      "n_azimuth": 96,
+      "wall_triangles": 3072,
+      "bottom_triangles": 96,
+      "free_surface_triangles": 96,
+      "total_surface_triangles": 3264
+    },
+    {
+      "fill_volume_ml": 1.0,
+      "fill_height_mm": 6.040065844687907,
+      "liquid_profile_nodes": 22,
+      "n_azimuth": 96,
+      "wall_triangles": 4032,
+      "bottom_triangles": 96,
+      "free_surface_triangles": 96,
+      "total_surface_triangles": 4224
+    },
+    {
+      "fill_volume_ml": 1.5,
+      "fill_height_mm": 8.54689589642512,
+      "liquid_profile_nodes": 22,
+      "n_azimuth": 96,
+      "wall_triangles": 4032,
+      "bottom_triangles": 96,
+      "free_surface_triangles": 96,
+      "total_surface_triangles": 4224
+    },
+    {
+      "fill_volume_ml": 2.0,
+      "fill_height_mm": 11.053725948162334,
+      "liquid_profile_nodes": 22,
+      "n_azimuth": 96,
+      "wall_triangles": 4032,
+      "bottom_triangles": 96,
+      "free_surface_triangles": 96,
+      "total_surface_triangles": 4224
+    },
+    {
+      "fill_volume_ml": 2.5,
+      "fill_height_mm": 13.560555999899544,
+      "liquid_profile_nodes": 22,
+      "n_azimuth": 96,
+      "wall_triangles": 4032,
+      "bottom_triangles": 96,
+      "free_surface_triangles": 96,
+      "total_surface_triangles": 4224
+    },
+    {
+      "fill_volume_ml": 3.0,
+      "fill_height_mm": 16.06738605163676,
+      "liquid_profile_nodes": 22,
+      "n_azimuth": 96,
+      "wall_triangles": 4032,
+      "bottom_triangles": 96,
+      "free_surface_triangles": 96,
+      "total_surface_triangles": 4224
+    },
+    {
+      "fill_volume_ml": 3.5,
+      "fill_height_mm": 18.574216103373974,
+      "liquid_profile_nodes": 23,
+      "n_azimuth": 96,
+      "wall_triangles": 4224,
+      "bottom_triangles": 96,
+      "free_surface_triangles": 96,
+      "total_surface_triangles": 4416
+    },
+    {
+      "fill_volume_ml": 4.0,
+      "fill_height_mm": 21.08104615511119,
+      "liquid_profile_nodes": 23,
+      "n_azimuth": 96,
+      "wall_triangles": 4224,
+      "bottom_triangles": 96,
+      "free_surface_triangles": 96,
+      "total_surface_triangles": 4416
+    },
+    {
+      "fill_volume_ml": 4.5,
+      "fill_height_mm": 23.587876206848406,
+      "liquid_profile_nodes": 23,
+      "n_azimuth": 96,
+      "wall_triangles": 4224,
+      "bottom_triangles": 96,
+      "free_surface_triangles": 96,
+      "total_surface_triangles": 4416
+    },
+    {
+      "fill_volume_ml": 5.0,
+      "fill_height_mm": 26.094706258585614,
+      "liquid_profile_nodes": 23,
+      "n_azimuth": 96,
+      "wall_triangles": 4224,
+      "bottom_triangles": 96,
+      "free_surface_triangles": 96,
+      "total_surface_triangles": 4416
+    }
+  ],
+  "cdf_volume_sample_fills_ml": [
+    0.5,
+    2.0,
+    5.0
+  ],
+  "cdf_x_limits": [
+    -0.5451434841134243,
+    0.29936658714691416
+  ]
+}
